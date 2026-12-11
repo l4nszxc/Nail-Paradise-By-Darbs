@@ -1,0 +1,168 @@
+/**
+ * Admin Booking Management — Search, Filter, Status Transitions, Notes & History
+ */
+document.addEventListener('DOMContentLoaded', async () => {
+  const auth = await window.NP_ADMIN.requireAdmin();
+  if (!auth) return;
+  const { client } = auth;
+  const { escapeHtml, formatPeso, formatDate, formatTime12h, statusBadge, showToast } = window.NP_UTILS;
+
+  const tbody = document.getElementById('bookings-table-body');
+  const searchInput = document.getElementById('filter-search');
+  const statusSelect = document.getElementById('filter-status');
+  const dateInput = document.getElementById('filter-date');
+
+  const detailModal = new bootstrap.Modal(document.getElementById('bookingDetailModal'));
+  let allBookings = [];
+  let activeBooking = null;
+
+  async function loadBookings() {
+    const { data, error } = await client
+      .from('bookings')
+      .select('*, services(name), gallery(title)')
+      .order('appointment_date', { ascending: false })
+      .order('appointment_time', { ascending: true });
+
+    if (error) {
+      showToast(error.message, 'danger');
+      return;
+    }
+    allBookings = data || [];
+    renderTable();
+  }
+
+  function renderTable() {
+    const q = (searchInput.value || '').trim().toLowerCase();
+    const st = statusSelect.value;
+    const dt = dateInput.value;
+
+    const filtered = allBookings.filter((b) => {
+      const matchQ = !q || b.customer_name.toLowerCase().includes(q) || b.booking_reference.toLowerCase().includes(q) || b.contact_number.includes(q);
+      const matchSt = !st || b.status === st;
+      const matchDt = !dt || b.appointment_date === dt;
+      return matchQ && matchSt && matchDt;
+    });
+
+    tbody.innerHTML = filtered.length
+      ? filtered.map((b) => `
+        <tr>
+          <td class="fw-semibold text-gold">${escapeHtml(b.booking_reference)}</td>
+          <td>
+            <div>${escapeHtml(b.customer_name)}</div>
+            <div class="small text-muted-warm">${escapeHtml(b.contact_number)}</div>
+          </td>
+          <td>
+            <div>${escapeHtml(b.services?.name || '—')}</div>
+            <div class="small text-muted-warm">${b.service_type === 'home_service' ? 'Home Service' : 'Studio'}</div>
+          </td>
+          <td>${formatDate(b.appointment_date)}<br><span class="small text-gold">${formatTime12h(b.appointment_time)}</span></td>
+          <td>${formatPeso(b.total_price)}</td>
+          <td>${statusBadge(b.status)}</td>
+          <td class="text-end">
+            <button class="btn btn-sm btn-outline-gold view-booking-btn" data-id="${escapeHtml(b.id)}">Manage</button>
+          </td>
+        </tr>
+      `).join('')
+      : `<tr><td colspan="7" class="text-center text-muted-warm py-4">No bookings match your filters.</td></tr>`;
+
+    tbody.querySelectorAll('.view-booking-btn').forEach((btn) => {
+      btn.addEventListener('click', () => openDetailModal(btn.dataset.id));
+    });
+  }
+
+  async function openDetailModal(id) {
+    activeBooking = allBookings.find((b) => b.id === id);
+    if (!activeBooking) return;
+
+    document.getElementById('det-ref').textContent = activeBooking.booking_reference;
+    document.getElementById('det-status-badge').innerHTML = statusBadge(activeBooking.status);
+    document.getElementById('det-name').textContent = activeBooking.customer_name;
+    document.getElementById('det-phone').textContent = activeBooking.contact_number;
+    document.getElementById('det-email').textContent = activeBooking.email || '—';
+    document.getElementById('det-social').textContent = activeBooking.social_contact || '—';
+    document.getElementById('det-service').textContent = activeBooking.services?.name || '—';
+    document.getElementById('det-addons').textContent = activeBooking.addon_summary || 'None';
+    document.getElementById('det-design').textContent = activeBooking.gallery?.title || 'None';
+    document.getElementById('det-type').textContent = activeBooking.service_type === 'home_service' ? `Home Service (${activeBooking.home_address || ''})` : 'In-Studio';
+    document.getElementById('det-total').textContent = formatPeso(activeBooking.total_price);
+    document.getElementById('det-notes').textContent = activeBooking.notes || 'None';
+
+    document.getElementById('edit-date').value = activeBooking.appointment_date;
+    document.getElementById('edit-time').value = String(activeBooking.appointment_time).slice(0, 5);
+    document.getElementById('edit-admin-notes').value = activeBooking.admin_notes || '';
+
+    // Load history
+    const histEl = document.getElementById('det-history-list');
+    histEl.innerHTML = `<div class="small text-muted-warm">Loading history...</div>`;
+    const { data: hist } = await client
+      .from('booking_status_history')
+      .select('*')
+      .eq('booking_id', activeBooking.id)
+      .order('created_at', { ascending: false });
+
+    histEl.innerHTML = (hist && hist.length)
+      ? hist.map((h) => `
+        <div class="small border-start border-warning ps-2 mb-2">
+          <span class="text-gold text-uppercase">${escapeHtml(h.new_status)}</span>
+          <span class="text-muted-warm ms-2">${new Date(h.created_at).toLocaleString()}</span>
+          ${h.note ? `<div class="text-ivory">${escapeHtml(h.note)}</div>` : ''}
+        </div>
+      `).join('')
+      : `<div class="small text-muted-warm">No status history recorded.</div>`;
+
+    detailModal.show();
+  }
+
+  async function updateBookingStatus(newStatus) {
+    if (!activeBooking) return;
+    if (!confirm(`Are you sure you want to mark ${activeBooking.booking_reference} as ${newStatus.toUpperCase()}?`)) return;
+
+    const adminNotes = document.getElementById('edit-admin-notes').value.trim();
+    const { error } = await client
+      .from('bookings')
+      .update({ status: newStatus, admin_notes: adminNotes || null })
+      .eq('id', activeBooking.id);
+
+    if (error) {
+      showToast(error.message, 'danger');
+      return;
+    }
+    showToast(`Booking marked as ${newStatus}.`, 'success');
+    detailModal.hide();
+    await loadBookings();
+  }
+
+  document.querySelectorAll('[data-action-status]').forEach((btn) => {
+    btn.addEventListener('click', () => updateBookingStatus(btn.dataset.actionStatus));
+  });
+
+  document.getElementById('save-booking-edits-btn')?.addEventListener('click', async () => {
+    if (!activeBooking) return;
+    const { error } = await client
+      .from('bookings')
+      .update({
+        appointment_date: document.getElementById('edit-date').value,
+        appointment_time: document.getElementById('edit-time').value,
+        admin_notes: document.getElementById('edit-admin-notes').value.trim() || null
+      })
+      .eq('id', activeBooking.id);
+
+    if (error) {
+      showToast(error.message, 'danger');
+      return;
+    }
+    showToast('Booking details updated.', 'success');
+    detailModal.hide();
+    await loadBookings();
+  });
+
+  [searchInput, statusSelect, dateInput].forEach((el) => el?.addEventListener('input', renderTable));
+  document.getElementById('clear-filters-btn')?.addEventListener('click', () => {
+    searchInput.value = '';
+    statusSelect.value = '';
+    dateInput.value = '';
+    renderTable();
+  });
+
+  await loadBookings();
+});

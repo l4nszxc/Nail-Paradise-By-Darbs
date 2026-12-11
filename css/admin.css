@@ -1,0 +1,138 @@
+/* ============================================================================
+   NAIL PARADISE BY DARBS — ADMIN DASHBOARD STYLES
+   ============================================================================ */
+
+.admin-body {
+  background-color: #0b0b0e;
+  color: #f7f3ee;
+  min-height: 100vh;
+}
+
+.admin-sidebar {
+  width: 260px;
+  min-height: 100vh;
+  background: #121217;
+  border-right: 1px solid rgba(212, 180, 131, 0.2);
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1030;
+  padding: 1.25rem 1rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-main {
+  margin-left: 260px;
+  padding: 1.5rem 2rem 3rem;
+  min-height: 100vh;
+}
+
+@media (max-width: 991.98px) {
+  .admin-sidebar {
+    display: none;
+  }
+  .admin-main {
+    margin-left: 0;
+    padding: 1rem 1rem 2.5rem;
+  }
+}
+
+.admin-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.72rem 1rem;
+  border-radius: 12px;
+  color: #b6afa7;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 0.92rem;
+  margin-bottom: 0.3rem;
+  transition: all 0.25s ease;
+}
+
+.admin-nav-link:hover,
+.admin-nav-link.active {
+  background: rgba(212, 180, 131, 0.14);
+  color: #ecd4ad;
+}
+
+.admin-nav-link.active {
+  border-left: 3px solid #d4b483;
+}
+
+.stat-card {
+  background: #17171e;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 1.25rem;
+  transition: all 0.25s ease;
+}
+
+.stat-card:hover {
+  border-color: rgba(212, 180, 131, 0.3);
+}
+
+.stat-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(212, 180, 131, 0.14);
+  color: #d4b483;
+  font-size: 1.25rem;
+}
+
+.admin-panel {
+  background: #17171e;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 1.5rem;
+}
+
+.table-luxury {
+  color: #f7f3ee;
+  vertical-align: middle;
+}
+
+.table-luxury thead th {
+  border-bottom: 1px solid rgba(212, 180, 131, 0.25);
+  color: #d4b483;
+  font-weight: 600;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: transparent;
+}
+
+.table-luxury tbody td {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: transparent;
+  color: #f7f3ee;
+}
+
+.modal-content-luxury {
+  background: #18181f;
+  color: #f7f3ee;
+  border: 1px solid rgba(212, 180, 131, 0.3);
+  border-radius: 18px;
+}
+
+.modal-content-luxury .modal-header,
+.modal-content-luxury .modal-footer {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.login-shell {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(212, 180, 131, 0.12), transparent 45%),
+    #0b0b0e;
+  padding: 1.5rem;
+}
