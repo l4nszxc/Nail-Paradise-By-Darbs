@@ -35,7 +35,7 @@
       </form>
 
       <div class="text-center mt-4 pt-3 border-top border-secondary-subtle">
-        <a href="../index.html" class="small text-muted-warm text-decoration-none"><i class="bi bi-arrow-left me-1"></i> Back to Public Website</a>
+        <a href="/index.html" class="small text-muted-warm text-decoration-none"><i class="bi bi-arrow-left me-1"></i> Back to Public Website</a>
       </div>
     </div>
   </div>
@@ -63,7 +63,7 @@
         const { data: { session } } = await client.auth.getSession();
         if (session) {
           const { data: prof } = await client.from('profiles').select('role').eq('id', session.user.id).maybeSingle();
-          if (prof?.role === 'admin') window.location.href = 'index.html';
+          if (prof?.role === 'admin') window.location.href = '/admin/index.html';
         }
       }
 
@@ -90,7 +90,7 @@
             await client.auth.signOut();
             throw new Error('This account is not authorized as an administrator.');
           }
-          window.location.href = 'index.html';
+          window.location.href = '/admin/index.html';
         } catch (err) {
           alertBox.textContent = err.message || 'Login failed.';
           alertBox.classList.remove('d-none');

@@ -5,13 +5,13 @@ window.NP_ADMIN = {
   async requireAdmin() {
     const { client, isConfigured } = window.NP_SUPABASE;
     if (!isConfigured || !client) {
-      window.location.href = 'login.html?reason=unconfigured';
+      window.location.href = '/admin/login.html?reason=unconfigured';
       return null;
     }
 
     const { data: { session }, error } = await client.auth.getSession();
     if (error || !session) {
-      window.location.href = 'login.html';
+      window.location.href = '/admin/login.html';
       return null;
     }
 
@@ -23,7 +23,7 @@ window.NP_ADMIN = {
 
     if (profErr || !profile || profile.role !== 'admin') {
       await client.auth.signOut();
-      window.location.href = 'login.html?reason=unauthorized';
+      window.location.href = '/admin/login.html?reason=unauthorized';
       return null;
     }
 
@@ -33,7 +33,7 @@ window.NP_ADMIN = {
     document.querySelectorAll('.admin-logout-btn').forEach((btn) => {
       btn.addEventListener('click', async () => {
         await client.auth.signOut();
-        window.location.href = 'login.html';
+        window.location.href = '/admin/login.html';
       });
     });
 

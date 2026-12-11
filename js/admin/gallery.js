@@ -42,7 +42,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       <div class="col-6 col-md-4 col-lg-3">
         <div class="admin-panel p-2 h-100 d-flex flex-column justify-content-between">
           <div>
-            <img src="${escapeHtml(g.image_url.startsWith('http') ? g.image_url : '../' + g.image_url)}" alt="${escapeHtml(g.title)}" class="w-100 rounded-3 object-fit-cover mb-2" style="height:180px;">
+            <img src="${escapeHtml(g.image_url.startsWith('http') ? g.image_url : '/' + g.image_url)}" alt="${escapeHtml(g.title)}" class="w-100 rounded-3 object-fit-cover mb-2" style="height:180px;">
             <div class="small text-gold">${escapeHtml(g.gallery_categories?.name || 'Uncategorized')}</div>
             <div class="fw-semibold text-ivory small">${escapeHtml(g.title)}</div>
             <div class="small text-muted-warm">${g.is_visible ? 'Public' : 'Hidden'} ${g.is_featured ? '· Featured' : ''}</div>
