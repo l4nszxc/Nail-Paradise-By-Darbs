@@ -109,9 +109,6 @@
               <div><strong class="text-muted-warm">Social:</strong> <span id="det-social"></span></div>
             </div>
             <div class="col-md-6">
-              <div><strong class="text-muted-warm">Service:</strong> <span id="det-service"></span></div>
-              <div><strong class="text-muted-warm">Add-ons:</strong> <span id="det-addons"></span></div>
-              <div><strong class="text-muted-warm">Design:</strong> <span id="det-design"></span></div>
               <div><strong class="text-muted-warm">Location:</strong> <span id="det-type"></span></div>
               <div><strong class="text-muted-warm">Total:</strong> <span id="det-total" class="text-gold fw-bold"></span></div>
             </div>
@@ -190,6 +187,23 @@
           <button type="button" class="btn btn-info btn-sm text-dark" data-action-status="completed">Mark Completed</button>
           <button type="button" class="btn btn-secondary btn-sm" data-action-status="cancelled">Cancel</button>
           <button type="button" class="btn btn-danger btn-sm" data-action-status="rejected">Reject</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Status Action Confirmation Modal -->
+  <div class="modal fade" id="statusActionConfirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content modal-content-luxury">
+        <div class="modal-header">
+          <h5 class="modal-title text-gold">Confirm Action</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body small text-ivory" id="status-confirm-message"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-gold btn-sm" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" id="confirm-status-action-btn" class="btn btn-gold btn-sm px-3">Yes, Proceed</button>
         </div>
       </div>
     </div>

@@ -102,7 +102,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         <div class="small text-muted-warm">${escapeHtml(b.booking_reference)} · ${escapeHtml(b.contact_number)}</div>
         <div class="small text-rose-silver mt-1">${b.service_type === 'home_service' ? 'Home Service' : 'In-Studio'} · ${Number(b.total_price) > 0 ? formatPeso(b.total_price) : 'Pending Price'}</div>
         <div class="mt-2">
-          <a href="/admin/bookings.html" class="btn btn-outline-gold btn-sm py-0 px-2" style="font-size:0.75rem;">Manage in Bookings</a>
+          <a href="/admin/bookings.html?manage=${encodeURIComponent(b.id)}" class="btn btn-outline-gold btn-sm py-0 px-2" style="font-size:0.75rem;">Manage in Bookings</a>
         </div>
       </div>
     `).join('');

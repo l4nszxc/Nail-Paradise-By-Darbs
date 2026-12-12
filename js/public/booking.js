@@ -10,7 +10,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   const form = document.getElementById('booking-form');
   const servicesGuide = document.getElementById('services-display-guide');
-  const designSelect = document.getElementById('gallery_design_id');
   const dateInput = document.getElementById('appointment_date');
   const slotsContainer = document.getElementById('time-slots-container');
   const capacityNotice = document.getElementById('daily-capacity-notice');
@@ -25,7 +24,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   const confirmModal = confirmModalEl ? new bootstrap.Modal(confirmModalEl) : null;
 
   let services = [];
-  let galleryItems = [];
   let homeServiceFee = 100;
 
   if (dateInput) {
@@ -51,9 +49,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   async function loadCatalog() {
     if (isConfigured) {
-      const [srvRes, galRes, setRes] = await Promise.all([
+      const [srvRes, setRes] = await Promise.all([
         client.from('services').select('name, category, price').eq('is_active', true).order('sort_order'),
-        client.from('gallery').select('id, title').eq('is_visible', true).order('title'),
         client.from('business_settings').select('home_service_fee').eq('id', 1).maybeSingle()
       ]);
 
@@ -62,7 +59,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       } else {
         services = fallbackServices;
       }
-      if (!galRes.error && galRes.data) galleryItems = galRes.data;
       if (!setRes.error && setRes.data?.home_service_fee !== undefined) {
         homeServiceFee = Number(setRes.data.home_service_fee);
       }
@@ -82,16 +78,6 @@ document.addEventListener('DOMContentLoaded', async () => {
           ${list.map((s) => `<div class="d-flex justify-content-between"><span>${escapeHtml(s.name)}</span><span class="text-gold">${formatPeso(s.price)}</span></div>`).join('')}
         </div>
       `).join('');
-    }
-
-    if (designSelect) {
-      const preselected = new URLSearchParams(window.location.search).get('design');
-      let opts = `<option value="">None / Custom design to discuss</option>`;
-      galleryItems.forEach((g) => {
-        const sel = preselected === g.id ? 'selected' : '';
-        opts += `<option value="${escapeHtml(g.id)}" ${sel}>${escapeHtml(g.title)}</option>`;
-      });
-      designSelect.innerHTML = opts;
     }
   }
 
@@ -328,7 +314,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         p_social_contact: socialVal || null,
         p_service_id: null,
         p_addon_ids: [],
-        p_gallery_design_id: designSelect.value || null,
+        p_gallery_design_id: null,
         p_appointment_date: dateInput.value,
         p_appointment_time: selectedTimeInput.value,
         p_service_type: getSelectedServiceType(),

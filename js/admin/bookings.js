@@ -13,8 +13,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   const dateInput = document.getElementById('filter-date');
 
   const detailModal = new bootstrap.Modal(document.getElementById('bookingDetailModal'));
+  const statusConfirmModal = new bootstrap.Modal(document.getElementById('statusActionConfirmModal'));
   let allBookings = [];
   let activeBooking = null;
+  let pendingActionStatus = null;
 
   async function loadBookings() {
     const { data, error } = await client
@@ -80,9 +82,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('det-phone').textContent = activeBooking.contact_number;
     document.getElementById('det-email').textContent = activeBooking.email || '—';
     document.getElementById('det-social').textContent = activeBooking.social_contact || '—';
-    document.getElementById('det-service').textContent = activeBooking.services?.name || '—';
-    document.getElementById('det-addons').textContent = activeBooking.addon_summary || 'None';
-    document.getElementById('det-design').textContent = activeBooking.gallery?.title || 'None';
     document.getElementById('det-type').textContent = activeBooking.service_type === 'home_service' ? `Home Service (${activeBooking.home_address || ''})` : 'In-Studio';
     document.getElementById('det-total').textContent = formatPeso(activeBooking.total_price);
     document.getElementById('det-notes').textContent = activeBooking.notes || 'None';
@@ -123,7 +122,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     detailModal.show();
   }
 
-  async function updateBookingStatus(newStatus) {
+  function updateBookingStatus(newStatus) {
     if (!activeBooking) return;
 
     const priceInputVal = Number(document.getElementById('edit-total-price').value || 0);
@@ -133,8 +132,17 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
 
-    if (!confirm(`Are you sure you want to mark ${activeBooking.booking_reference} as ${newStatus.toUpperCase()}?`)) return;
+    pendingActionStatus = newStatus;
+    const msgEl = document.getElementById('status-confirm-message');
+    const priceText = priceInputVal > 0 ? ` with Final Price <strong>${formatPeso(priceInputVal)}</strong>` : '';
+    msgEl.innerHTML = `Are you sure you want to mark <strong>${escapeHtml(activeBooking.booking_reference)}</strong> as <strong class="text-gold text-uppercase">${escapeHtml(newStatus)}</strong>${priceText}?`;
+    statusConfirmModal.show();
+  }
 
+  document.getElementById('confirm-status-action-btn')?.addEventListener('click', async () => {
+    if (!activeBooking || !pendingActionStatus) return;
+    const newStatus = pendingActionStatus;
+    const priceInputVal = Number(document.getElementById('edit-total-price').value || 0);
     const adminNotes = document.getElementById('edit-admin-notes').value.trim();
     const finalPrice = priceInputVal > 0 ? priceInputVal : Number(activeBooking.total_price || 0);
 
@@ -176,10 +184,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       }).catch(() => {});
     }
 
-    showToast(`Booking marked as ${newStatus}.`, 'success');
+    statusConfirmModal.hide();
     detailModal.hide();
+    showToast(`Booking marked as ${newStatus}.`, 'success');
     await loadBookings();
-  }
+  });
 
   document.querySelectorAll('[data-action-status]').forEach((btn) => {
     btn.addEventListener('click', () => updateBookingStatus(btn.dataset.actionStatus));
@@ -265,4 +274,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   await loadBookings();
+
+  const manageId = new URLSearchParams(window.location.search).get('manage');
+  if (manageId) {
+    openDetailModal(manageId);
+    window.history.replaceState({}, '', window.location.pathname);
+  }
 });
