@@ -34,6 +34,11 @@ document.addEventListener('DOMContentLoaded', () => {
   revealEls.forEach((el) => observer.observe(el));
 
   // Prevent Bootstrap modal aria-hidden focus warning when closing modals
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-bs-dismiss="modal"]') && document.activeElement) {
+      document.activeElement.blur();
+    }
+  });
   document.addEventListener('hide.bs.modal', (e) => {
     if (document.activeElement && e.target.contains(document.activeElement)) {
       document.activeElement.blur();
