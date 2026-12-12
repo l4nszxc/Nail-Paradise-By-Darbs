@@ -27,7 +27,7 @@
           <li class="nav-item"><a class="nav-link active" href="about.html">About</a></li>
           <li class="nav-item"><a class="nav-link" href="gallery.html">Gallery</a></li>
           <li class="nav-item"><a class="nav-link" href="promotions.html">Promotions</a></li>
-          <li class="nav-item ms-lg-2 mt-2 mt-lg-0"><a class="btn btn-gold btn-sm px-4 py-2" href="booking.html">Book Now</a></li>
+          <li class="nav-item ms-lg-2 mt-2 mt-lg-0"><a class="btn btn-gold btn-sm px-4 py-2" href="booking.html"><i class="bi bi-calendar2-check me-1"></i> Book Now</a></li>
         </ul>
       </div>
     </div>
@@ -36,36 +36,48 @@
   <section class="page-header-banner text-center">
     <div class="container">
       <div class="section-eyebrow">Our Story</div>
-      <h1 class="section-heading mt-1">About Nail Paradise By Darbs</h1>
+      <h1 class="section-heading mt-1">About <span class="gold-shimmer-text">Nail Paradise By Darbs</span></h1>
       <div class="divider-gold mx-auto"></div>
       <p class="text-muted-warm mx-auto" style="max-width:650px;">Making Nails a Creative Art Design — Where Every Tip is a Unique Masterpiece.</p>
     </div>
   </section>
 
+  <!-- Studio & Story -->
   <section class="section-pad bg-noir">
     <div class="container">
       <div class="row g-5 align-items-center">
         <div class="col-lg-6 reveal">
-          <img src="assets/brand/logo.jpg" alt="Nail Paradise Official Emblem" class="img-fluid rounded-4 border border-warning-subtle shadow-lg mb-4">
+          <div class="position-relative">
+            <div class="hero-visual-frame">
+              <img src="assets/brand/about-studio.jpg" alt="Nail Paradise By Darbs Luxury Studio" style="height:420px; object-fit:cover;">
+            </div>
+            <div class="hero-floating-card float-slow d-flex align-items-center gap-3">
+              <img src="assets/brand/logo.jpg" alt="Official Emblem" width="52" height="52" class="rounded-circle border border-warning object-fit-cover">
+              <div>
+                <div class="fw-semibold text-ivory small">Boutique Private Studio</div>
+                <div class="text-gold" style="font-size:0.78rem;">Brgy. Suqui, Calapan City</div>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="col-lg-6 reveal">
+        <div class="col-lg-6 reveal reveal-delay-1">
           <div class="section-eyebrow">Who We Are</div>
           <h2 class="section-heading mt-1">Artistry, Precision &amp; Personal Care</h2>
           <div class="divider-gold"></div>
           <p class="text-muted-warm">
             <strong class="text-ivory">Nail Paradise By Darbs</strong> is a boutique nail artistry studio in Calapan City, Oriental Mindoro dedicated to crafting wearable nail art that expresses your individuality.
           </p>
-          <p class="text-muted-warm">
+          <p class="text-muted-warm mb-4">
             Whether you prefer classic French tips, sculpted 3D florals, liquid chrome, velvet cat-eye, or full softgel extensions, every appointment is performed with hygiene, comfort, and lasting beauty in mind.
           </p>
-          <div class="row g-3 mt-3">
-            <div class="col-sm-6">
+          <div class="row g-3">
+            <div class="col-sm-6 reveal reveal-delay-2">
               <div class="luxury-card p-3">
                 <h6 class="text-gold mb-1"><i class="bi bi-stars me-1"></i> Our Mission</h6>
                 <p class="small text-muted-warm mb-0">To deliver salon-grade softgel extensions and bespoke nail art in a relaxing, unhurried setting.</p>
               </div>
             </div>
-            <div class="col-sm-6">
+            <div class="col-sm-6 reveal reveal-delay-3">
               <div class="luxury-card p-3">
                 <h6 class="text-gold mb-1"><i class="bi bi-eye me-1"></i> Our Vision</h6>
                 <p class="small text-muted-warm mb-0">To be Calapan City's premier destination for creative, high-craft nail design.</p>
@@ -77,19 +89,94 @@
     </div>
   </section>
 
-  <!-- Official Price List & Booking Rules -->
+  <!-- Signature Nail Artistry Slideshow -->
   <section class="section-pad bg-velvet">
+    <div class="container">
+      <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 reveal">
+        <div>
+          <div class="section-eyebrow">Craftsmanship Showcase</div>
+          <h2 class="section-heading mb-0">Signature Sets &amp; Details</h2>
+        </div>
+        <a href="gallery.html" class="text-gold text-decoration-none fw-medium">Explore Full Gallery <i class="bi bi-arrow-right ms-1"></i></a>
+      </div>
+
+      <div id="aboutGalleryCarousel" class="carousel slide carousel-luxury reveal" data-bs-ride="carousel" data-bs-interval="3800">
+        <div class="carousel-indicators">
+          <button type="button" data-bs-target="#aboutGalleryCarousel" data-bs-slide-to="0" class="active"></button>
+          <button type="button" data-bs-target="#aboutGalleryCarousel" data-bs-slide-to="1"></button>
+          <button type="button" data-bs-target="#aboutGalleryCarousel" data-bs-slide-to="2"></button>
+          <button type="button" data-bs-target="#aboutGalleryCarousel" data-bs-slide-to="3"></button>
+        </div>
+        <div class="carousel-inner rounded-4 border border-warning-subtle overflow-hidden shadow-lg">
+          <div class="carousel-item active">
+            <div class="row g-0 align-items-center bg-noir">
+              <div class="col-md-7"><img src="assets/gallery/design-06-royal-blue-pearl-3d.jpg" class="showcase-slide-img" alt="Royal Sapphire &amp; Pearl 3D"></div>
+              <div class="col-md-5 p-4 p-lg-5">
+                <span class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill mb-2">Luxury &amp; 3D Nails</span>
+                <h3 class="text-ivory mb-2">Royal Sapphire &amp; Pearl 3D</h3>
+                <p class="text-muted-warm small mb-4">Cobalt blue glossy softgel set accented with sculpted silver frames and luminous pearl details.</p>
+                <a href="booking.html" class="btn btn-gold btn-sm px-4">Book This Style</a>
+              </div>
+            </div>
+          </div>
+          <div class="carousel-item">
+            <div class="row g-0 align-items-center bg-noir">
+              <div class="col-md-7"><img src="assets/gallery/design-07-espresso-tortoiseshell-flora.jpg" class="showcase-slide-img" alt="Espresso Tortoiseshell &amp; 3D Flora"></div>
+              <div class="col-md-5 p-4 p-lg-5">
+                <span class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill mb-2">Blooming &amp; Tortoiseshell</span>
+                <h3 class="text-ivory mb-2">Espresso Tortoiseshell &amp; 3D Flora</h3>
+                <p class="text-muted-warm small mb-4">Rich tortoiseshell blooming gel paired with hand-sculpted 3D white blossoms and gold microbeads.</p>
+                <a href="booking.html" class="btn btn-gold btn-sm px-4">Book This Style</a>
+              </div>
+            </div>
+          </div>
+          <div class="carousel-item">
+            <div class="row g-0 align-items-center bg-noir">
+              <div class="col-md-7"><img src="assets/gallery/design-03-burgundy-polka-french.jpg" class="showcase-slide-img" alt="Burgundy Polka French Tips"></div>
+              <div class="col-md-5 p-4 p-lg-5">
+                <span class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill mb-2">French Tips</span>
+                <h3 class="text-ivory mb-2">Burgundy Polka French Tips</h3>
+                <p class="text-muted-warm small mb-4">Deep wine-red glossy nails paired with crisp white polka dot French tips.</p>
+                <a href="booking.html" class="btn btn-gold btn-sm px-4">Book This Style</a>
+              </div>
+            </div>
+          </div>
+          <div class="carousel-item">
+            <div class="row g-0 align-items-center bg-noir">
+              <div class="col-md-7"><img src="assets/gallery/design-08-blush-aura-bow-chrome.jpg" class="showcase-slide-img" alt="Blush Aura &amp; Silver Bows"></div>
+              <div class="col-md-5 p-4 p-lg-5">
+                <span class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill mb-2">Chrome &amp; Aura</span>
+                <h3 class="text-ivory mb-2">Blush Aura &amp; Silver Bows</h3>
+                <p class="text-muted-warm small mb-4">Soft pink-white aura ombre with metallic silver 3D bows, hearts, and gem centers.</p>
+                <a href="booking.html" class="btn btn-gold btn-sm px-4">Book This Style</a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#aboutGalleryCarousel" data-bs-slide="prev">
+          <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#aboutGalleryCarousel" data-bs-slide="next">
+          <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Official Price List & Booking Rules -->
+  <section class="section-pad bg-noir">
     <div class="container">
       <div class="row g-5 align-items-center">
         <div class="col-lg-5 reveal text-center">
-          <img src="assets/brand/price-list.jpg" alt="Official Nail Paradise By Darbs Price List" class="img-fluid rounded-4 border border-warning-subtle shadow-lg" style="max-height:580px;">
+          <img src="assets/brand/price-list.jpg" alt="Official Nail Paradise By Darbs Price List" class="img-fluid rounded-4 border border-warning-subtle shadow-lg price-poster-frame" style="max-height:540px;" data-bs-toggle="modal" data-bs-target="#pricePosterModal">
+          <div class="small text-muted-warm mt-2"><i class="bi bi-zoom-in text-gold me-1"></i>Click price list to enlarge</div>
         </div>
-        <div class="col-lg-7 reveal">
+        <div class="col-lg-7 reveal reveal-delay-1">
           <div class="section-eyebrow">Policies &amp; Location</div>
           <h2 class="section-heading mt-1">Booking Guidelines &amp; Contact Details</h2>
           <div class="divider-gold"></div>
 
-          <div class="luxury-card mb-4">
+          <div class="luxury-card mb-4" style="height:auto;">
             <h5 class="text-gold mb-3">Appointment &amp; Studio Rules</h5>
             <ul class="list-unstyled d-grid gap-2 text-muted-warm mb-0">
               <li><i class="bi bi-clock-fill text-gold me-2"></i><strong>Daily Time Slots:</strong> 9:00 AM, 12:00 PM, 3:00 PM, and 6:00 PM</li>
@@ -99,7 +186,7 @@
             </ul>
           </div>
 
-          <div class="luxury-card">
+          <div class="luxury-card" style="height:auto;">
             <h5 class="text-gold mb-3">Visit or Message Us</h5>
             <p class="small text-ivory mb-2"><i class="bi bi-geo-alt-fill text-gold me-2"></i>Villa Arce, Brgy. Suqui, Calapan City, Oriental Mindoro, Philippines, 5200</p>
             <p class="small text-ivory mb-2"><i class="bi bi-telephone-fill text-gold me-2"></i>09109666382</p>
@@ -115,6 +202,21 @@
     </div>
   </section>
 
+  <!-- Price List Zoom Modal -->
+  <div class="modal fade" id="pricePosterModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content" style="background:#15151b; border:1px solid var(--border-gold);">
+        <div class="modal-header border-secondary-subtle">
+          <h5 class="modal-title text-gold">Official Price List</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body text-center">
+          <img src="assets/brand/price-list.jpg" alt="Official Price List" class="img-fluid rounded-3" style="max-height:78vh;">
+        </div>
+      </div>
+    </div>
+  </div>
+
   <footer class="footer-luxury py-4 text-center small text-muted-warm">
     <div class="container">
       &copy; 2026 Nail Paradise By Darbs · Villa Arce, Brgy. Suqui, Calapan City · 09109666382
@@ -122,6 +224,10 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/public/public-guard.js"></script>
   <script src="js/animations.js"></script>
 </body>
 </html>

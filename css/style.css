@@ -493,7 +493,109 @@ h1, h2, h3, h4, .font-serif {
   html { scroll-behavior: auto; }
   .reveal { opacity: 1; transform: none; transition: none; }
   .skeleton { animation: none; }
+  .float-slow, .hero-carousel-img, .gold-shimmer-text { animation: none !important; }
   * { transition-duration: 0.01ms !important; }
+}
+
+/* --------------------------------------------------------------------------
+   ENHANCED LUXURY ANIMATIONS, CAROUSEL SLIDES & GLOW EFFECTS
+   -------------------------------------------------------------------------- */
+.reveal-delay-1 { transition-delay: 0.12s; }
+.reveal-delay-2 { transition-delay: 0.24s; }
+.reveal-delay-3 { transition-delay: 0.36s; }
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+.float-slow {
+  animation: floatSlow 5.5s ease-in-out infinite;
+}
+
+@keyframes kenBurns {
+  0% { transform: scale(1); }
+  100% { transform: scale(1.07); }
+}
+
+.hero-carousel-img {
+  animation: kenBurns 10s ease-in-out alternate infinite;
+}
+
+@keyframes goldShimmer {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.gold-shimmer-text {
+  background: linear-gradient(120deg, #ecd4ad, #d4b483, #fff0d4, #d4b483);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: goldShimmer 6s ease infinite;
+}
+
+.hero-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero-orb-1 {
+  width: 360px;
+  height: 360px;
+  background: rgba(212, 180, 131, 0.14);
+  top: 8%;
+  right: 6%;
+}
+
+.hero-orb-2 {
+  width: 280px;
+  height: 280px;
+  background: rgba(200, 180, 190, 0.1);
+  bottom: 10%;
+  left: 4%;
+}
+
+.hero-section > .container {
+  position: relative;
+  z-index: 1;
+}
+
+.carousel-luxury .carousel-indicators [data-bs-target] {
+  width: 24px;
+  height: 3px;
+  border-radius: 3px;
+  background-color: var(--gold);
+  opacity: 0.4;
+}
+
+.carousel-luxury .carousel-indicators .active {
+  opacity: 1;
+}
+
+.showcase-slide-img {
+  height: 440px;
+  object-fit: cover;
+  width: 100%;
+  border-radius: 18px;
+}
+
+@media (max-width: 767.98px) {
+  .showcase-slide-img { height: 300px; }
+}
+
+.price-poster-frame {
+  cursor: zoom-in;
+  transition: var(--transition);
+}
+
+.price-poster-frame:hover {
+  transform: scale(1.02);
+  box-shadow: var(--shadow-gold);
 }
 
 .footer-luxury {
