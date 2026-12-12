@@ -93,7 +93,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       Object.entries(grouped).forEach(([cat, list]) => {
         html += `<optgroup label="${escapeHtml(cat)}">`;
         list.forEach((s) => {
-          html += `<option value="${escapeHtml(s.id)}" data-price="${s.price}">${escapeHtml(s.name)} — ${formatPeso(s.price)} (${s.duration_minutes} mins)</option>`;
+          html += `<option value="${escapeHtml(s.id)}" data-price="${s.price}">${escapeHtml(s.name)} — ${formatPeso(s.price)}</option>`;
         });
         html += `</optgroup>`;
       });
@@ -252,6 +252,104 @@ document.addEventListener('DOMContentLoaded', async () => {
     summaryModal?.show();
   });
 
+  // Inspiration Image Preview & Clear
+  const inspoInput = document.getElementById('inspiration_image');
+  const inspoPreviewWrap = document.getElementById('inspo-preview-wrap');
+  const inspoPreviewImg = document.getElementById('inspo-preview-img');
+  const clearInspoBtn = document.getElementById('clear-inspo-btn');
+
+  inspoInput?.addEventListener('change', () => {
+    const file = inspoInput.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      inspoPreviewImg.src = ev.target.result;
+      inspoPreviewWrap?.classList.remove('d-none');
+      clearInspoBtn?.classList.remove('d-none');
+    };
+    reader.readAsDataURL(file);
+  });
+
+  clearInspoBtn?.addEventListener('click', () => {
+    if (inspoInput) inspoInput.value = '';
+    inspoPreviewWrap?.classList.add('d-none');
+    clearInspoBtn?.classList.add('d-none');
+  });
+
+  // Home Service Interactive Map Picker (Leaflet + OpenStreetMap)
+  const mapModalEl = document.getElementById('mapPickerModal');
+  const mapModal = mapModalEl ? new bootstrap.Modal(mapModalEl) : null;
+  let leafletMap = null;
+  let mapMarker = null;
+  let pickedAddressTemp = '';
+
+  async function reverseGeocode(lat, lng) {
+    try {
+      const resp = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
+      const json = await resp.json();
+      return json.display_name || `Lat ${lat.toFixed(5)}, Lng ${lng.toFixed(5)} (Calapan City)`;
+    } catch {
+      return `Lat ${lat.toFixed(5)}, Lng ${lng.toFixed(5)} (Calapan City, Oriental Mindoro)`;
+    }
+  }
+
+  function initOrFocusMap(lat = 13.4117, lng = 121.1803) {
+    if (!window.L) return;
+    if (!leafletMap) {
+      leafletMap = L.map('leaflet-map-container').setView([lat, lng], 14);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+      }).addTo(leafletMap);
+
+      leafletMap.on('click', async (e) => {
+        const { lat: cLat, lng: cLng } = e.latlng;
+        if (mapMarker) mapMarker.setLatLng([cLat, cLng]);
+        else mapMarker = L.marker([cLat, cLng], { draggable: true }).addTo(leafletMap);
+
+        document.getElementById('map-picked-address').textContent = 'Looking up address...';
+        pickedAddressTemp = await reverseGeocode(cLat, cLng);
+        document.getElementById('map-picked-address').textContent = pickedAddressTemp;
+        document.getElementById('confirm-map-address-btn').disabled = false;
+      });
+    } else {
+      leafletMap.setView([lat, lng], 14);
+    }
+    setTimeout(() => leafletMap.invalidateSize(), 250);
+  }
+
+  document.getElementById('open-map-picker-btn')?.addEventListener('click', () => {
+    mapModal?.show();
+    mapModalEl?.addEventListener('shown.bs.modal', () => initOrFocusMap(), { once: true });
+  });
+
+  document.getElementById('confirm-map-address-btn')?.addEventListener('click', () => {
+    if (pickedAddressTemp && homeAddressInput) {
+      homeAddressInput.value = pickedAddressTemp;
+    }
+    mapModal?.hide();
+  });
+
+  document.getElementById('use-current-loc-btn')?.addEventListener('click', function () {
+    if (!navigator.geolocation) {
+      showToast('Geolocation is not supported by your browser.', 'warning');
+      return;
+    }
+    setButtonLoading(this, true, 'Locating...');
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const addr = await reverseGeocode(pos.coords.latitude, pos.coords.longitude);
+        if (homeAddressInput) homeAddressInput.value = addr;
+        setButtonLoading(this, false);
+        showToast('Location detected!', 'success');
+      },
+      () => {
+        setButtonLoading(this, false);
+        showToast('Unable to get your location. Please type or pick on the map.', 'warning');
+      },
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
+  });
+
   // Confirm & Submit to Supabase
   document.getElementById('confirm-submit-booking-btn')?.addEventListener('click', async function () {
     if (!isConfigured) {
@@ -263,23 +361,83 @@ document.addEventListener('DOMContentLoaded', async () => {
     try {
       const checkedAddonIds = Array.from(document.querySelectorAll('.addon-checkbox:checked')).map((c) => c.value);
       const isHome = getSelectedServiceType() === 'home_service';
+      const customerName = document.getElementById('customer_name').value.trim();
+      const contactNumber = document.getElementById('contact_number').value.trim();
+      const emailVal = document.getElementById('email').value.trim();
+      const socialVal = document.getElementById('social_contact').value.trim();
+      const homeAddrVal = isHome ? homeAddressInput.value.trim() : null;
+      let notesVal = document.getElementById('notes').value.trim();
 
-      const { data, error } = await client.rpc('create_booking', {
-        p_customer_name: document.getElementById('customer_name').value.trim(),
-        p_contact_number: document.getElementById('contact_number').value.trim(),
-        p_email: document.getElementById('email').value.trim() || null,
-        p_social_contact: document.getElementById('social_contact').value.trim() || null,
+      // Upload customer inspiration photo if selected
+      let inspoUrl = null;
+      const inspoFile = inspoInput?.files[0];
+      if (inspoFile) {
+        const bucket = window.NP_CONFIG.STORAGE_BUCKET || 'salon-media';
+        const ext = (inspoFile.name.split('.').pop() || 'jpg').toLowerCase();
+        const path = `inspirations/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+        const { error: upErr } = await client.storage.from(bucket).upload(path, inspoFile, {
+          cacheControl: '3600',
+          upsert: false
+        });
+        if (!upErr) {
+          const { data: pub } = client.storage.from(bucket).getPublicUrl(path);
+          inspoUrl = pub.publicUrl;
+        }
+      }
+
+      const rpcPayload = {
+        p_customer_name: customerName,
+        p_contact_number: contactNumber,
+        p_email: emailVal || null,
+        p_social_contact: socialVal || null,
         p_service_id: serviceSelect.value,
         p_addon_ids: checkedAddonIds,
         p_gallery_design_id: designSelect.value || null,
         p_appointment_date: dateInput.value,
         p_appointment_time: selectedTimeInput.value,
         p_service_type: getSelectedServiceType(),
-        p_home_address: isHome ? homeAddressInput.value.trim() : null,
-        p_notes: document.getElementById('notes').value.trim() || null
-      });
+        p_home_address: homeAddrVal,
+        p_notes: notesVal || null,
+        p_inspiration_image_url: inspoUrl
+      };
+
+      let { data, error } = await client.rpc('create_booking', rpcPayload);
+
+      // Fallback if DB function hasn't been migrated to accept p_inspiration_image_url yet
+      if (error && String(error.message || '').includes('p_inspiration_image_url')) {
+        delete rpcPayload.p_inspiration_image_url;
+        if (inspoUrl) {
+          rpcPayload.p_notes = [notesVal, `Inspiration Photo: ${inspoUrl}`].filter(Boolean).join('\n');
+        }
+        ({ data, error } = await client.rpc('create_booking', rpcPayload));
+      }
 
       if (error) throw error;
+
+      // Send branded HTML confirmation email via Vercel Serverless Function
+      if (emailVal) {
+        fetch('/api/send-booking-email', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            to: emailVal,
+            customerName,
+            contactNumber,
+            socialContact: socialVal,
+            bookingReference: data.booking_reference,
+            status: 'pending',
+            serviceName: data.service_name,
+            addonSummary: data.addon_summary,
+            appointmentDate: formatDate(data.appointment_date),
+            appointmentTime: data.appointment_time,
+            serviceType: data.service_type,
+            homeAddress: homeAddrVal,
+            totalPrice: data.total_price,
+            notes: notesVal,
+            siteUrl: window.location.origin
+          })
+        }).catch(() => {});
+      }
 
       summaryModal?.hide();
       document.getElementById('conf-ref').textContent = data.booking_reference;
@@ -289,6 +447,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       form.reset();
       form.classList.remove('was-validated');
+      inspoPreviewWrap?.classList.add('d-none');
+      clearInspoBtn?.classList.add('d-none');
       homeAddressWrap?.classList.add('d-none');
       dateInput.value = getTodayLocalISO();
       await loadAvailableSlots(dateInput.value);

@@ -87,6 +87,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('det-total').textContent = formatPeso(activeBooking.total_price);
     document.getElementById('det-notes').textContent = activeBooking.notes || 'None';
 
+    const inspoWrap = document.getElementById('det-inspo-wrap');
+    if (activeBooking.inspiration_image_url) {
+      document.getElementById('det-inspo-img').src = activeBooking.inspiration_image_url;
+      document.getElementById('det-inspo-link').href = activeBooking.inspiration_image_url;
+      inspoWrap?.classList.remove('d-none');
+    } else {
+      inspoWrap?.classList.add('d-none');
+    }
+
     document.getElementById('edit-date').value = activeBooking.appointment_date;
     document.getElementById('edit-time').value = String(activeBooking.appointment_time).slice(0, 5);
     document.getElementById('edit-admin-notes').value = activeBooking.admin_notes || '';
@@ -127,6 +136,31 @@ document.addEventListener('DOMContentLoaded', async () => {
       showToast(error.message, 'danger');
       return;
     }
+
+    if (activeBooking.email) {
+      fetch('/api/send-booking-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          to: activeBooking.email,
+          customerName: activeBooking.customer_name,
+          contactNumber: activeBooking.contact_number,
+          socialContact: activeBooking.social_contact,
+          bookingReference: activeBooking.booking_reference,
+          status: newStatus,
+          serviceName: activeBooking.services?.name || 'Nail Service',
+          addonSummary: activeBooking.addon_summary,
+          appointmentDate: formatDate(activeBooking.appointment_date),
+          appointmentTime: formatTime12h(activeBooking.appointment_time),
+          serviceType: activeBooking.service_type,
+          homeAddress: activeBooking.home_address,
+          totalPrice: activeBooking.total_price,
+          notes: activeBooking.notes,
+          siteUrl: window.location.origin
+        })
+      }).catch(() => {});
+    }
+
     showToast(`Booking marked as ${newStatus}.`, 'success');
     detailModal.hide();
     await loadBookings();

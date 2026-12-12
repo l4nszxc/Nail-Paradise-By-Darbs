@@ -136,6 +136,7 @@ CREATE TABLE IF NOT EXISTS `bookings` (
     `addon_ids` JSON NULL,
     `addon_summary` TEXT NULL,
     `gallery_design_id` CHAR(36) NULL,
+    `inspiration_image_url` VARCHAR(500) NULL,
     `appointment_date` DATE NOT NULL,
     `appointment_time` TIME NOT NULL,
     `service_type` ENUM('studio', 'home_service') NOT NULL DEFAULT 'studio',

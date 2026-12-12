@@ -131,6 +131,7 @@ CREATE TABLE IF NOT EXISTS public.bookings (
     addon_ids JSONB NOT NULL DEFAULT '[]'::JSONB,
     addon_summary TEXT,
     gallery_design_id UUID REFERENCES public.gallery(id) ON DELETE SET NULL,
+    inspiration_image_url TEXT,
     appointment_date DATE NOT NULL,
     appointment_time TIME NOT NULL,
     service_type TEXT NOT NULL DEFAULT 'studio' CHECK (service_type IN ('studio', 'home_service')),
@@ -364,7 +365,8 @@ CREATE OR REPLACE FUNCTION public.create_booking(
     p_appointment_time TIME DEFAULT NULL,
     p_service_type TEXT DEFAULT 'studio',
     p_home_address TEXT DEFAULT NULL,
-    p_notes TEXT DEFAULT NULL
+    p_notes TEXT DEFAULT NULL,
+    p_inspiration_image_url TEXT DEFAULT NULL
 )
 RETURNS JSONB
 LANGUAGE plpgsql
@@ -478,13 +480,13 @@ BEGIN
 
     INSERT INTO public.bookings (
         booking_reference, customer_name, contact_number, email, social_contact,
-        service_id, addon_ids, addon_summary, gallery_design_id,
+        service_id, addon_ids, addon_summary, gallery_design_id, inspiration_image_url,
         appointment_date, appointment_time, service_type, home_address,
         base_price, addons_price, home_service_fee, total_price, notes, status
     )
     VALUES (
         v_ref, TRIM(p_customer_name), TRIM(p_contact_number), NULLIF(TRIM(p_email), ''), NULLIF(TRIM(p_social_contact), ''),
-        p_service_id, to_jsonb(COALESCE(p_addon_ids, ARRAY[]::UUID[])), NULLIF(v_addon_summary, ''), p_gallery_design_id,
+        p_service_id, to_jsonb(COALESCE(p_addon_ids, ARRAY[]::UUID[])), NULLIF(v_addon_summary, ''), p_gallery_design_id, NULLIF(TRIM(p_inspiration_image_url), ''),
         p_appointment_date, p_appointment_time, p_service_type, NULLIF(TRIM(p_home_address), ''),
         v_service.price, v_addons_price, v_home_fee, v_total_price, NULLIF(TRIM(p_notes), ''), 'pending'
     )
@@ -558,7 +560,7 @@ $$;
 
 -- Grant execute on public RPC functions to anon & authenticated roles
 GRANT EXECUTE ON FUNCTION public.get_available_slots(DATE) TO anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.create_booking(TEXT, TEXT, TEXT, TEXT, UUID, UUID[], UUID, DATE, TIME, TEXT, TEXT, TEXT) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.create_booking(TEXT, TEXT, TEXT, TEXT, UUID, UUID[], UUID, DATE, TIME, TEXT, TEXT, TEXT, TEXT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.check_booking_status(TEXT, TEXT) TO anon, authenticated;
 
 -- ----------------------------------------------------------------------------
@@ -642,6 +644,9 @@ ON CONFLICT (id) DO NOTHING;
 
 CREATE POLICY "Public can view salon media" ON storage.objects
     FOR SELECT USING (bucket_id = 'salon-media');
+
+CREATE POLICY "Public can upload inspiration images" ON storage.objects
+    FOR INSERT WITH CHECK (bucket_id = 'salon-media' AND (storage.foldername(name))[1] = 'inspirations');
 
 CREATE POLICY "Admin can upload salon media" ON storage.objects
     FOR INSERT WITH CHECK (bucket_id = 'salon-media' AND public.is_admin());

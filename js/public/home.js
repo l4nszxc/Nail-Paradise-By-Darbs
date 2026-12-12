@@ -152,7 +152,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           </div>
           <div class="d-flex justify-content-between align-items-center pt-3 border-top border-secondary-subtle">
             <span class="fs-5 fw-bold text-gold">${formatPeso(s.price)}</span>
-            <span class="small text-muted-warm"><i class="bi bi-clock me-1"></i>${s.duration_minutes} mins</span>
+            <a href="booking.html" class="small text-gold text-decoration-none fw-medium">Book Now <i class="bi bi-arrow-right ms-1"></i></a>
           </div>
         </div>
       </div>
