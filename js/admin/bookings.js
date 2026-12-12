@@ -98,6 +98,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     document.getElementById('edit-date').value = activeBooking.appointment_date;
     document.getElementById('edit-time').value = String(activeBooking.appointment_time).slice(0, 5);
+    document.getElementById('edit-total-price').value = Number(activeBooking.total_price) > 0 ? activeBooking.total_price : '';
     document.getElementById('edit-admin-notes').value = activeBooking.admin_notes || '';
 
     // Load history
@@ -124,12 +125,26 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   async function updateBookingStatus(newStatus) {
     if (!activeBooking) return;
+
+    const priceInputVal = Number(document.getElementById('edit-total-price').value || 0);
+    if (newStatus === 'confirmed' && priceInputVal <= 0) {
+      showToast('Please enter the estimated Final Price (₱) before confirming this booking.', 'warning');
+      document.getElementById('edit-total-price').focus();
+      return;
+    }
+
     if (!confirm(`Are you sure you want to mark ${activeBooking.booking_reference} as ${newStatus.toUpperCase()}?`)) return;
 
     const adminNotes = document.getElementById('edit-admin-notes').value.trim();
+    const finalPrice = priceInputVal > 0 ? priceInputVal : Number(activeBooking.total_price || 0);
+
     const { error } = await client
       .from('bookings')
-      .update({ status: newStatus, admin_notes: adminNotes || null })
+      .update({
+        status: newStatus,
+        total_price: finalPrice,
+        admin_notes: adminNotes || null
+      })
       .eq('id', activeBooking.id);
 
     if (error) {
@@ -148,13 +163,13 @@ document.addEventListener('DOMContentLoaded', async () => {
           socialContact: activeBooking.social_contact,
           bookingReference: activeBooking.booking_reference,
           status: newStatus,
-          serviceName: activeBooking.services?.name || 'Nail Service',
+          serviceName: activeBooking.services?.name || 'Custom Nail Design',
           addonSummary: activeBooking.addon_summary,
           appointmentDate: formatDate(activeBooking.appointment_date),
           appointmentTime: formatTime12h(activeBooking.appointment_time),
           serviceType: activeBooking.service_type,
           homeAddress: activeBooking.home_address,
-          totalPrice: activeBooking.total_price,
+          totalPrice: finalPrice,
           notes: activeBooking.notes,
           siteUrl: window.location.origin
         })
@@ -172,11 +187,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   document.getElementById('save-booking-edits-btn')?.addEventListener('click', async () => {
     if (!activeBooking) return;
+    const priceVal = Number(document.getElementById('edit-total-price').value || 0);
     const { error } = await client
       .from('bookings')
       .update({
         appointment_date: document.getElementById('edit-date').value,
         appointment_time: document.getElementById('edit-time').value,
+        total_price: priceVal,
         admin_notes: document.getElementById('edit-admin-notes').value.trim() || null
       })
       .eq('id', activeBooking.id);

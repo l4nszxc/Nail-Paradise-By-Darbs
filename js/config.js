@@ -16,7 +16,7 @@ window.NP_CONFIG = {
     address: 'Villa Arce, Brgy. Suqui, Calapan City, Oriental Mindoro, Philippines, 5200',
     facebook_url: 'https://www.facebook.com/profile.php?id=61578896473885',
     instagram_url: 'https://www.instagram.com/nailparadisebydarbs',
-    max_daily_bookings: 5,
+    max_daily_bookings: 4,
     max_late_minutes: 15,
     late_fee: 50,
     home_service_fee: 100

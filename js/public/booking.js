@@ -1,15 +1,15 @@
 /**
  * Online Appointment Booking System + Booking Status Lookup
- * Enforces database-backed slot availability, daily capacity (5/day),
- * service selection, add-ons, home service (+₱100), and summary preview.
+ * Enforces database-backed slot availability, daily capacity (4/day),
+ * inspiration design upload, interactive map picker, and email confirmation.
+ * Final pricing is estimated manually by Darbs in the Admin Dashboard.
  */
 document.addEventListener('DOMContentLoaded', async () => {
   const { client, isConfigured } = window.NP_SUPABASE;
   const { escapeHtml, formatPeso, formatDate, statusBadge, showToast, setButtonLoading, getTodayLocalISO } = window.NP_UTILS;
 
   const form = document.getElementById('booking-form');
-  const serviceSelect = document.getElementById('service_id');
-  const addonsContainer = document.getElementById('addons-container');
+  const servicesGuide = document.getElementById('services-display-guide');
   const designSelect = document.getElementById('gallery_design_id');
   const dateInput = document.getElementById('appointment_date');
   const slotsContainer = document.getElementById('time-slots-container');
@@ -25,101 +25,65 @@ document.addEventListener('DOMContentLoaded', async () => {
   const confirmModal = confirmModalEl ? new bootstrap.Modal(confirmModalEl) : null;
 
   let services = [];
-  let addons = [];
   let galleryItems = [];
   let homeServiceFee = 100;
 
-  // Set minimum date to today
   if (dateInput) {
     const today = getTodayLocalISO();
     dateInput.min = today;
     dateInput.value = today;
   }
 
-  // Fallback catalog if Supabase is not yet configured
   const fallbackServices = [
-    { id: 's1', name: 'Softgel Extension — Short', category: 'Softgel Extension', price: 400, duration_minutes: 120, is_addon: false },
-    { id: 's2', name: 'Softgel Extension — Medium', category: 'Softgel Extension', price: 450, duration_minutes: 135, is_addon: false },
-    { id: 's3', name: 'Softgel Extension — Long', category: 'Softgel Extension', price: 500, duration_minutes: 150, is_addon: false },
-    { id: 's4', name: 'Softgel Extension — Extra Long', category: 'Softgel Extension', price: 550, duration_minutes: 180, is_addon: false },
-    { id: 's5', name: 'Gel Polish — Short', category: 'Gel Polish', price: 280, duration_minutes: 90, is_addon: false },
-    { id: 's6', name: 'Gel Polish — Medium', category: 'Gel Polish', price: 320, duration_minutes: 90, is_addon: false },
-    { id: 's7', name: 'Gel Polish — Long', category: 'Gel Polish', price: 350, duration_minutes: 105, is_addon: false },
-    { id: 's8', name: 'Gel Polish — Extra Long', category: 'Gel Polish', price: 380, duration_minutes: 120, is_addon: false },
-    { id: 's9', name: 'Removal — Foreign Work', category: 'Removal', price: 150, duration_minutes: 45, is_addon: false },
-    { id: 's10', name: 'Removal — My Work', category: 'Removal', price: 100, duration_minutes: 30, is_addon: false },
-    { id: 'a1', name: 'French Tips', category: 'Nail Arts', price: 20, duration_minutes: 15, is_addon: true },
-    { id: 'a2', name: '3D Arts', category: 'Nail Arts', price: 20, duration_minutes: 20, is_addon: true },
-    { id: 'a3', name: 'Chrome', category: 'Nail Arts', price: 20, duration_minutes: 15, is_addon: true },
-    { id: 'a4', name: 'Ombre', category: 'Nail Arts', price: 15, duration_minutes: 15, is_addon: true },
-    { id: 'a5', name: 'Cat Eye', category: 'Nail Arts', price: 15, duration_minutes: 15, is_addon: true },
-    { id: 'a6', name: 'Charms', category: 'Nail Arts', price: 15, duration_minutes: 10, is_addon: true },
-    { id: 'a7', name: 'Line Art', category: 'Nail Arts', price: 15, duration_minutes: 15, is_addon: true },
-    { id: 'a8', name: 'Marble', category: 'Nail Arts', price: 15, duration_minutes: 15, is_addon: true },
-    { id: 'a9', name: 'Blooming', category: 'Nail Arts', price: 15, duration_minutes: 15, is_addon: true }
+    { name: 'Softgel Extension — Short', category: 'Softgel Extension', price: 400 },
+    { name: 'Softgel Extension — Medium', category: 'Softgel Extension', price: 450 },
+    { name: 'Softgel Extension — Long', category: 'Softgel Extension', price: 500 },
+    { name: 'Softgel Extension — Extra Long', category: 'Softgel Extension', price: 550 },
+    { name: 'Gel Polish — Short', category: 'Gel Polish', price: 280 },
+    { name: 'Gel Polish — Medium', category: 'Gel Polish', price: 320 },
+    { name: 'Gel Polish — Long', category: 'Gel Polish', price: 350 },
+    { name: 'Gel Polish — Extra Long', category: 'Gel Polish', price: 380 },
+    { name: 'French Tips / 3D Arts / Chrome', category: 'Nail Arts', price: 20 },
+    { name: 'Ombre / Cat Eye / Charms / Line Art / Marble / Blooming', category: 'Nail Arts', price: 15 },
+    { name: 'Removal — Foreign Work', category: 'Removal', price: 150 },
+    { name: 'Removal — My Work', category: 'Removal', price: 100 }
   ];
 
   async function loadCatalog() {
     if (isConfigured) {
       const [srvRes, galRes, setRes] = await Promise.all([
-        client.from('services').select('*').eq('is_active', true).order('sort_order'),
+        client.from('services').select('name, category, price').eq('is_active', true).order('sort_order'),
         client.from('gallery').select('id, title').eq('is_visible', true).order('title'),
         client.from('business_settings').select('home_service_fee').eq('id', 1).maybeSingle()
       ]);
 
-      if (!srvRes.error && srvRes.data) {
-        services = srvRes.data.filter((s) => !s.is_addon);
-        addons = srvRes.data.filter((s) => s.is_addon);
+      if (!srvRes.error && srvRes.data && srvRes.data.length > 0) {
+        services = srvRes.data;
+      } else {
+        services = fallbackServices;
       }
-      if (!galRes.error && galRes.data) {
-        galleryItems = galRes.data;
-      }
+      if (!galRes.error && galRes.data) galleryItems = galRes.data;
       if (!setRes.error && setRes.data?.home_service_fee !== undefined) {
         homeServiceFee = Number(setRes.data.home_service_fee);
       }
     } else {
-      services = fallbackServices.filter((s) => !s.is_addon);
-      addons = fallbackServices.filter((s) => s.is_addon);
+      services = fallbackServices;
       document.getElementById('supabase-config-alert')?.classList.remove('d-none');
     }
 
-    // Populate primary services grouped by category
-    if (serviceSelect) {
+    if (servicesGuide) {
       const grouped = services.reduce((acc, s) => {
         (acc[s.category] = acc[s.category] || []).push(s);
         return acc;
       }, {});
-      let html = `<option value="">-- Choose a Service --</option>`;
-      Object.entries(grouped).forEach(([cat, list]) => {
-        html += `<optgroup label="${escapeHtml(cat)}">`;
-        list.forEach((s) => {
-          html += `<option value="${escapeHtml(s.id)}" data-price="${s.price}">${escapeHtml(s.name)} — ${formatPeso(s.price)}</option>`;
-        });
-        html += `</optgroup>`;
-      });
-      serviceSelect.innerHTML = html;
-    }
-
-    // Populate nail art add-ons
-    if (addonsContainer) {
-      addonsContainer.innerHTML = addons.map((a) => `
-        <div class="col-6 col-md-4">
-          <label class="addon-chip">
-            <span class="d-flex align-items-center gap-2">
-              <input type="checkbox" class="form-check-input addon-checkbox m-0" value="${escapeHtml(a.id)}" data-name="${escapeHtml(a.name)}" data-price="${a.price}">
-              <span class="small">${escapeHtml(a.name)}</span>
-            </span>
-            <span class="small text-gold fw-semibold">+${formatPeso(a.price)}</span>
-          </label>
+      servicesGuide.innerHTML = Object.entries(grouped).map(([cat, list]) => `
+        <div class="mb-2">
+          <div class="text-ivory fw-semibold" style="font-size:0.75rem;">${escapeHtml(cat)}</div>
+          ${list.map((s) => `<div class="d-flex justify-content-between"><span>${escapeHtml(s.name)}</span><span class="text-gold">${formatPeso(s.price)}</span></div>`).join('')}
         </div>
       `).join('');
-
-      addonsContainer.querySelectorAll('.addon-checkbox').forEach((cb) => {
-        cb.addEventListener('change', updateEstimate);
-      });
     }
 
-    // Populate gallery designs
     if (designSelect) {
       const preselected = new URLSearchParams(window.location.search).get('design');
       let opts = `<option value="">None / Custom design to discuss</option>`;
@@ -129,8 +93,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       });
       designSelect.innerHTML = opts;
     }
-
-    updateEstimate();
   }
 
   function getSelectedServiceType() {
@@ -138,26 +100,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     return checked ? checked.value : 'studio';
   }
 
-  function updateEstimate() {
-    const srv = services.find((s) => s.id === serviceSelect?.value);
-    const base = srv ? Number(srv.price) : 0;
-    const checkedAddons = Array.from(document.querySelectorAll('.addon-checkbox:checked'));
-    const addonsSum = checkedAddons.reduce((sum, el) => sum + Number(el.dataset.price || 0), 0);
-    const isHome = getSelectedServiceType() === 'home_service';
-    const homeFee = isHome ? homeServiceFee : 0;
-    const total = base + addonsSum + homeFee;
-
-    const estEl = document.getElementById('live-price-estimate');
-    if (estEl) estEl.textContent = formatPeso(total);
-  }
-
-  serviceSelect?.addEventListener('change', updateEstimate);
   serviceTypeInputs.forEach((r) => {
     r.addEventListener('change', () => {
       const isHome = getSelectedServiceType() === 'home_service';
       homeAddressWrap?.classList.toggle('d-none', !isHome);
       if (homeAddressInput) homeAddressInput.required = isHome;
-      updateEstimate();
     });
   });
 
@@ -173,7 +120,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         { time: '15:00', label: '3:00 PM', available: true },
         { time: '18:00', label: '6:00 PM', available: true }
       ];
-      if (capacityNotice) capacityNotice.textContent = 'Demo preview: 5 daily client slots max (connect Supabase to enforce live database availability).';
+      if (capacityNotice) capacityNotice.textContent = 'Demo preview: 4 daily client slots max.';
       renderSlotButtons(defaultSlots);
       return;
     }
@@ -233,21 +180,12 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
 
-    const srv = services.find((s) => s.id === serviceSelect.value);
-    const checkedAddons = Array.from(document.querySelectorAll('.addon-checkbox:checked'));
-    const addonNames = checkedAddons.map((c) => `${c.dataset.name} (+${formatPeso(c.dataset.price)})`).join(', ') || 'None';
-    const addonsSum = checkedAddons.reduce((sum, el) => sum + Number(el.dataset.price || 0), 0);
     const isHome = getSelectedServiceType() === 'home_service';
-    const homeFee = isHome ? homeServiceFee : 0;
-    const total = (srv ? Number(srv.price) : 0) + addonsSum + homeFee;
-
     document.getElementById('sum-name').textContent = document.getElementById('customer_name').value.trim();
     document.getElementById('sum-contact').textContent = document.getElementById('contact_number').value.trim();
-    document.getElementById('sum-service').textContent = srv ? `${srv.name} (${formatPeso(srv.price)})` : '';
-    document.getElementById('sum-addons').textContent = addonNames;
+    document.getElementById('sum-email').textContent = document.getElementById('email').value.trim();
     document.getElementById('sum-datetime').textContent = `${formatDate(dateInput.value)} at ${selectedTimeInput.dataset.label || selectedTimeInput.value}`;
     document.getElementById('sum-type').textContent = isHome ? `Home Service (+${formatPeso(homeServiceFee)})` : 'In-Studio (Brgy. Suqui, Calapan City)';
-    document.getElementById('sum-total').textContent = formatPeso(total);
 
     summaryModal?.show();
   });
@@ -359,16 +297,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     setButtonLoading(this, true, 'Submitting...');
     try {
-      const checkedAddonIds = Array.from(document.querySelectorAll('.addon-checkbox:checked')).map((c) => c.value);
       const isHome = getSelectedServiceType() === 'home_service';
       const customerName = document.getElementById('customer_name').value.trim();
       const contactNumber = document.getElementById('contact_number').value.trim();
       const emailVal = document.getElementById('email').value.trim();
       const socialVal = document.getElementById('social_contact').value.trim();
       const homeAddrVal = isHome ? homeAddressInput.value.trim() : null;
-      let notesVal = document.getElementById('notes').value.trim();
+      const notesVal = document.getElementById('notes').value.trim();
 
-      // Upload customer inspiration photo if selected
       let inspoUrl = null;
       const inspoFile = inspoInput?.files[0];
       if (inspoFile) {
@@ -390,8 +326,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         p_contact_number: contactNumber,
         p_email: emailVal || null,
         p_social_contact: socialVal || null,
-        p_service_id: serviceSelect.value,
-        p_addon_ids: checkedAddonIds,
+        p_service_id: null,
+        p_addon_ids: [],
         p_gallery_design_id: designSelect.value || null,
         p_appointment_date: dateInput.value,
         p_appointment_time: selectedTimeInput.value,
@@ -401,20 +337,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         p_inspiration_image_url: inspoUrl
       };
 
-      let { data, error } = await client.rpc('create_booking', rpcPayload);
-
-      // Fallback if DB function hasn't been migrated to accept p_inspiration_image_url yet
-      if (error && String(error.message || '').includes('p_inspiration_image_url')) {
-        delete rpcPayload.p_inspiration_image_url;
-        if (inspoUrl) {
-          rpcPayload.p_notes = [notesVal, `Inspiration Photo: ${inspoUrl}`].filter(Boolean).join('\n');
-        }
-        ({ data, error } = await client.rpc('create_booking', rpcPayload));
-      }
-
+      const { data, error } = await client.rpc('create_booking', rpcPayload);
       if (error) throw error;
 
-      // Send branded HTML confirmation email via Vercel Serverless Function
       if (emailVal) {
         fetch('/api/send-booking-email', {
           method: 'POST',
@@ -426,13 +351,13 @@ document.addEventListener('DOMContentLoaded', async () => {
             socialContact: socialVal,
             bookingReference: data.booking_reference,
             status: 'pending',
-            serviceName: data.service_name,
-            addonSummary: data.addon_summary,
+            serviceName: 'Custom Nail Design (Pending Price Estimate)',
+            addonSummary: '',
             appointmentDate: formatDate(data.appointment_date),
             appointmentTime: data.appointment_time,
             serviceType: data.service_type,
             homeAddress: homeAddrVal,
-            totalPrice: data.total_price,
+            totalPrice: 0,
             notes: notesVal,
             siteUrl: window.location.origin
           })
@@ -442,7 +367,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       summaryModal?.hide();
       document.getElementById('conf-ref').textContent = data.booking_reference;
       document.getElementById('conf-datetime').textContent = `${formatDate(data.appointment_date)} at ${data.appointment_time}`;
-      document.getElementById('conf-total').textContent = formatPeso(data.total_price);
       confirmModal?.show();
 
       form.reset();
@@ -452,7 +376,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       homeAddressWrap?.classList.add('d-none');
       dateInput.value = getTodayLocalISO();
       await loadAvailableSlots(dateInput.value);
-      updateEstimate();
     } catch (err) {
       showToast(err.message || 'Unable to submit booking. Please try another slot.', 'danger');
     } finally {
@@ -483,6 +406,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (!data?.found) {
         statusResult.innerHTML = `<div class="alert alert-warning mb-0 small">${escapeHtml(data?.message || 'Booking not found.')}</div>`;
       } else {
+        const priceDisplay = Number(data.total_price) > 0 ? formatPeso(data.total_price) : 'Pending Darbs Estimate';
         statusResult.innerHTML = `
           <div class="p-3 rounded-3 border border-warning-subtle bg-dark">
             <div class="d-flex justify-content-between align-items-center mb-2">
@@ -490,10 +414,8 @@ document.addEventListener('DOMContentLoaded', async () => {
               ${statusBadge(data.status)}
             </div>
             <div class="small text-ivory"><strong>Client:</strong> ${escapeHtml(data.customer_name)}</div>
-            <div class="small text-ivory"><strong>Service:</strong> ${escapeHtml(data.service_name)}</div>
-            ${data.addon_summary ? `<div class="small text-muted-warm"><strong>Add-ons:</strong> ${escapeHtml(data.addon_summary)}</div>` : ''}
             <div class="small text-ivory"><strong>Schedule:</strong> ${formatDate(data.appointment_date)} at ${escapeHtml(data.appointment_time)}</div>
-            <div class="small text-gold mt-1"><strong>Estimated Total:</strong> ${formatPeso(data.total_price)}</div>
+            <div class="small text-gold mt-1"><strong>Estimated Price:</strong> ${escapeHtml(priceDisplay)}</div>
           </div>
         `;
       }

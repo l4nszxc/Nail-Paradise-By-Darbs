@@ -39,7 +39,7 @@
       <div class="section-eyebrow">Online Reservation</div>
       <h1 class="section-heading mt-1">Book Your Appointment</h1>
       <div class="divider-gold mx-auto"></div>
-      <p class="text-muted-warm mx-auto" style="max-width:650px;">Select your service, nail art add-ons, and preferred time slot. Limited to 5 clients daily.</p>
+      <p class="text-muted-warm mx-auto" style="max-width:650px;">Reserve your slot with your inspiration design. Limited to 4 clients daily — Darbs will review and email your final price.</p>
     </div>
   </section>
 
@@ -74,14 +74,10 @@
                 </div>
               </div>
 
-              <h4 class="text-gold mb-3">2. Service &amp; Nail Art</h4>
+              <h4 class="text-gold mb-3">2. Inspiration Design &amp; Price Guide</h4>
               <div class="row g-3 mb-4">
                 <div class="col-md-6">
-                  <label for="service_id" class="form-label small text-ivory">Select Primary Service <span class="text-danger">*</span></label>
-                  <select id="service_id" class="form-select form-select-luxury" required></select>
-                </div>
-                <div class="col-md-6">
-                  <label for="gallery_design_id" class="form-label small text-ivory">Inspiration Design (Optional)</label>
+                  <label for="gallery_design_id" class="form-label small text-ivory">Inspiration Design from Gallery (Optional)</label>
                   <select id="gallery_design_id" class="form-select form-select-luxury mb-2"></select>
                   <label for="inspiration_image" class="form-label small text-muted-warm mb-1">Or Upload Your Own Nail Inspo Photo (Optional)</label>
                   <div class="d-flex gap-2 align-items-center">
@@ -92,9 +88,11 @@
                     <img id="inspo-preview-img" src="" alt="Inspiration Preview" class="rounded-3 border border-warning-subtle" style="height:80px; width:80px; object-fit:cover;">
                   </div>
                 </div>
-                <div class="col-12">
-                  <label class="form-label small text-ivory">Nail Art Add-Ons (Optional)</label>
-                  <div id="addons-container" class="row g-2"></div>
+                <div class="col-md-6">
+                  <div class="p-3 rounded-3 bg-dark border border-secondary-subtle h-100">
+                    <div class="small text-gold fw-semibold mb-2"><i class="bi bi-stars me-1"></i>Service &amp; Nail Art Rate Guide (Reference Only)</div>
+                    <div id="services-display-guide" class="small text-muted-warm" style="max-height:175px; overflow-y:auto;"></div>
+                  </div>
                 </div>
               </div>
 
@@ -140,11 +138,10 @@
               </div>
 
               <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pt-3 border-top border-secondary-subtle">
-                <div>
-                  <div class="small text-muted-warm">Estimated Total</div>
-                  <div id="live-price-estimate" class="fs-3 fw-bold text-gold">₱0.00</div>
+                <div class="small text-muted-warm" style="max-width:360px;">
+                  <i class="bi bi-info-circle text-gold me-1"></i>Final price will be estimated by <strong class="text-ivory">Darbs</strong> based on your inspiration design and emailed upon confirmation.
                 </div>
-                <button type="submit" class="btn btn-gold btn-lg px-4">Review Booking Summary</button>
+                <button type="submit" class="btn btn-gold btn-lg px-4">Review &amp; Reserve Slot</button>
               </div>
             </form>
           </div>
@@ -155,7 +152,7 @@
           <div class="luxury-card" style="height:auto;">
             <h5 class="text-gold mb-3"><i class="bi bi-shield-exclamation me-2"></i>Studio Policies</h5>
             <ul class="list-unstyled small text-muted-warm d-grid gap-2 mb-0">
-              <li><i class="bi bi-check2 text-gold me-1"></i> Max <strong>5 clients per day</strong> across 9:00 AM, 12:00 PM, 3:00 PM &amp; 6:00 PM slots.</li>
+              <li><i class="bi bi-check2 text-gold me-1"></i> Max <strong>4 clients per day</strong> across 9:00 AM, 12:00 PM, 3:00 PM &amp; 6:00 PM slots.</li>
               <li><i class="bi bi-check2 text-gold me-1"></i> <strong>15-minute grace period</strong> for late arrivals. Exceeding 15 mins incurs a <strong>+₱50.00</strong> late fee.</li>
               <li><i class="bi bi-check2 text-gold me-1"></i> <strong>Home Service</strong> is available for an additional <strong>+₱100.00</strong>.</li>
               <li><i class="bi bi-check2 text-gold me-1"></i> All new bookings start as <strong>Pending</strong> until confirmed by Darbs.</li>
@@ -188,13 +185,14 @@
         <div class="modal-body small d-grid gap-2">
           <div><strong class="text-muted-warm">Client:</strong> <span id="sum-name"></span></div>
           <div><strong class="text-muted-warm">Contact:</strong> <span id="sum-contact"></span></div>
-          <div><strong class="text-muted-warm">Service:</strong> <span id="sum-service"></span></div>
-          <div><strong class="text-muted-warm">Add-Ons:</strong> <span id="sum-addons"></span></div>
+          <div><strong class="text-muted-warm">Email:</strong> <span id="sum-email"></span></div>
           <div><strong class="text-muted-warm">Schedule:</strong> <span id="sum-datetime"></span></div>
           <div><strong class="text-muted-warm">Location:</strong> <span id="sum-type"></span></div>
-          <div class="pt-2 border-top border-secondary-subtle fs-6"><strong>Estimated Total:</strong> <span id="sum-total" class="text-gold fw-bold"></span></div>
+          <div class="pt-2 border-top border-secondary-subtle text-gold">
+            <strong>Pricing:</strong> To be estimated by Darbs based on your inspiration design.
+          </div>
           <div class="alert alert-dark border-warning-subtle small mb-0 mt-2">
-            Reminder: 15-minute grace period applies (+₱50 fee if exceeded). Your request will be marked <strong>Pending</strong> until confirmed.
+            Reminder: 15-minute grace period applies (+₱50 fee if exceeded). Your request will be marked <strong>Pending</strong> until Darbs reviews and confirms it.
           </div>
         </div>
         <div class="modal-footer border-secondary-subtle">
@@ -211,12 +209,11 @@
       <div class="modal-content text-center p-4" style="background:#17171e; color:var(--ivory); border:1px solid var(--border-gold);">
         <i class="bi bi-check-circle-fill text-success fs-1 mb-2"></i>
         <h4 class="text-gold">Booking Request Received!</h4>
-        <p class="small text-muted-warm mb-3">Your appointment is currently <strong>Pending Confirmation</strong>. Please save your reference number below to track your status.</p>
+        <p class="small text-muted-warm mb-3">Your appointment is currently <strong>Pending Review</strong>. Darbs will estimate your design price and email you upon confirmation.</p>
         <div class="p-3 rounded-3 bg-dark border border-warning-subtle mb-3">
           <div class="small text-muted-warm">Booking Reference</div>
           <div id="conf-ref" class="fs-4 fw-bold text-gold"></div>
           <div id="conf-datetime" class="small text-ivory mt-1"></div>
-          <div class="small text-rose-silver mt-1">Total: <span id="conf-total"></span></div>
         </div>
         <button type="button" class="btn btn-gold" data-bs-dismiss="modal">Done</button>
       </div>

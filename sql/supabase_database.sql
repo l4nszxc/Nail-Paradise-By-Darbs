@@ -92,7 +92,7 @@ CREATE TABLE IF NOT EXISTS public.business_settings (
     facebook_url TEXT DEFAULT 'https://www.facebook.com/profile.php?id=61578896473885',
     instagram_url TEXT DEFAULT 'https://www.instagram.com/nailparadisebydarbs',
     logo_url TEXT DEFAULT 'assets/brand/logo.jpg',
-    max_daily_bookings INTEGER NOT NULL DEFAULT 5 CHECK (max_daily_bookings > 0),
+    max_daily_bookings INTEGER NOT NULL DEFAULT 4 CHECK (max_daily_bookings > 0),
     max_late_minutes INTEGER NOT NULL DEFAULT 15 CHECK (max_late_minutes >= 0),
     late_fee NUMERIC(10, 2) NOT NULL DEFAULT 50.00 CHECK (late_fee >= 0),
     home_service_fee NUMERIC(10, 2) NOT NULL DEFAULT 100.00 CHECK (home_service_fee >= 0),
@@ -127,7 +127,7 @@ CREATE TABLE IF NOT EXISTS public.bookings (
     contact_number TEXT NOT NULL,
     email TEXT,
     social_contact TEXT,
-    service_id UUID NOT NULL REFERENCES public.services(id) ON DELETE RESTRICT,
+    service_id UUID REFERENCES public.services(id) ON DELETE SET NULL,
     addon_ids JSONB NOT NULL DEFAULT '[]'::JSONB,
     addon_summary TEXT,
     gallery_design_id UUID REFERENCES public.gallery(id) ON DELETE SET NULL,
@@ -312,7 +312,7 @@ BEGIN
     END IF;
 
     SELECT max_daily_bookings INTO v_max_daily FROM public.business_settings WHERE id = 1;
-    v_max_daily := COALESCE(v_max_daily, 5);
+    v_max_daily := COALESCE(v_max_daily, 4);
 
     SELECT COUNT(*) INTO v_booked_count
     FROM public.bookings
@@ -393,9 +393,6 @@ BEGIN
     IF COALESCE(TRIM(p_contact_number), '') = '' THEN
         RAISE EXCEPTION 'Contact number is required.';
     END IF;
-    IF p_service_id IS NULL THEN
-        RAISE EXCEPTION 'Please select a primary service.';
-    END IF;
     IF p_appointment_date IS NULL OR p_appointment_time IS NULL THEN
         RAISE EXCEPTION 'Appointment date and time are required.';
     END IF;
@@ -409,11 +406,13 @@ BEGIN
         RAISE EXCEPTION 'Home address is required for home service bookings.';
     END IF;
 
-    -- Fetch settings and service
+    -- Fetch settings and optional service
     SELECT * INTO v_settings FROM public.business_settings WHERE id = 1;
-    SELECT * INTO v_service FROM public.services WHERE id = p_service_id AND is_active = TRUE;
-    IF NOT FOUND THEN
-        RAISE EXCEPTION 'Selected service is not available.';
+    IF p_service_id IS NOT NULL THEN
+        SELECT * INTO v_service FROM public.services WHERE id = p_service_id AND is_active = TRUE;
+        IF NOT FOUND THEN
+            RAISE EXCEPTION 'Selected service is not available.';
+        END IF;
     END IF;
 
     -- Check unavailable date
@@ -445,7 +444,7 @@ BEGIN
     WHERE appointment_date = p_appointment_date
       AND status IN ('pending', 'confirmed');
 
-    IF v_booked_count >= COALESCE(v_settings.max_daily_bookings, 5) THEN
+    IF v_booked_count >= COALESCE(v_settings.max_daily_bookings, 4) THEN
         RAISE EXCEPTION 'Daily booking limit has been reached for this date.';
     END IF;
 
@@ -473,7 +472,7 @@ BEGIN
         v_home_fee := COALESCE(v_settings.home_service_fee, 100.00);
     END IF;
 
-    v_total_price := v_service.price + v_addons_price + v_home_fee;
+    v_total_price := COALESCE(v_service.price, 0) + v_addons_price + v_home_fee;
 
     -- Generate unique reference e.g. NPD-20261212-A7F3
     v_ref := 'NPD-' || to_char(p_appointment_date, 'YYYYMMDD') || '-' || UPPER(SUBSTRING(REPLACE(gen_random_uuid()::TEXT, '-', '') FROM 1 FOR 4));
@@ -488,7 +487,7 @@ BEGIN
         v_ref, TRIM(p_customer_name), TRIM(p_contact_number), NULLIF(TRIM(p_email), ''), NULLIF(TRIM(p_social_contact), ''),
         p_service_id, to_jsonb(COALESCE(p_addon_ids, ARRAY[]::UUID[])), NULLIF(v_addon_summary, ''), p_gallery_design_id, NULLIF(TRIM(p_inspiration_image_url), ''),
         p_appointment_date, p_appointment_time, p_service_type, NULLIF(TRIM(p_home_address), ''),
-        v_service.price, v_addons_price, v_home_fee, v_total_price, NULLIF(TRIM(p_notes), ''), 'pending'
+        COALESCE(v_service.price, 0), v_addons_price, v_home_fee, v_total_price, NULLIF(TRIM(p_notes), ''), 'pending'
     )
     RETURNING id INTO v_booking_id;
 
@@ -497,7 +496,7 @@ BEGIN
         'booking_id', v_booking_id,
         'booking_reference', v_ref,
         'status', 'pending',
-        'service_name', v_service.name,
+        'service_name', COALESCE(v_service.name, 'Custom Nail Design'),
         'addon_summary', v_addon_summary,
         'appointment_date', p_appointment_date,
         'appointment_time', to_char(p_appointment_time, 'FMHH12:MI AM'),
@@ -533,7 +532,7 @@ BEGIN
         s.name AS service_name
     INTO v_row
     FROM public.bookings b
-    JOIN public.services s ON s.id = b.service_id
+    LEFT JOIN public.services s ON s.id = b.service_id
     WHERE UPPER(TRIM(b.booking_reference)) = UPPER(TRIM(p_reference))
       AND REGEXP_REPLACE(b.contact_number, '[^0-9]', '', 'g') = REGEXP_REPLACE(p_contact_number, '[^0-9]', '', 'g')
     LIMIT 1;
@@ -678,7 +677,7 @@ VALUES (
     'https://www.facebook.com/profile.php?id=61578896473885',
     'https://www.instagram.com/nailparadisebydarbs',
     'assets/brand/logo.jpg',
-    5,
+    4,
     15,
     50.00,
     100.00,
