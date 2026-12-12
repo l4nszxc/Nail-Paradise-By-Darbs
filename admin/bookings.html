@@ -149,6 +149,39 @@
             </div>
           </div>
 
+          <!-- Quick Price Calculator -->
+          <div class="p-3 rounded-3 bg-dark border border-warning-subtle mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <strong class="text-gold small"><i class="bi bi-calculator me-1"></i>Price Calculator</strong>
+              <button type="button" id="calc-apply-btn" class="btn btn-gold btn-sm py-0 px-2" style="font-size:0.75rem;">Use in Final Price</button>
+            </div>
+            <input type="text" id="calc-display" class="form-control form-control-luxury form-control-sm text-end fw-bold fs-6 mb-2" value="0" readonly>
+            <div class="row g-1">
+              <div class="col-3"><button type="button" class="btn btn-outline-secondary btn-sm w-100 calc-btn" data-val="C">C</button></div>
+              <div class="col-3"><button type="button" class="btn btn-outline-secondary btn-sm w-100 calc-btn" data-val="DEL">⌫</button></div>
+              <div class="col-3"><button type="button" class="btn btn-outline-gold btn-sm w-100 calc-btn" data-val="/">÷</button></div>
+              <div class="col-3"><button type="button" class="btn btn-outline-gold btn-sm w-100 calc-btn" data-val="*">×</button></div>
+
+              <div class="col-3"><button type="button" class="btn btn-dark border-secondary-subtle btn-sm w-100 calc-btn" data-val="7">7</button></div>
+              <div class="col-3"><button type="button" class="btn btn-dark border-secondary-subtle btn-sm w-100 calc-btn" data-val="8">8</button></div>
+              <div class="col-3"><button type="button" class="btn btn-dark border-secondary-subtle btn-sm w-100 calc-btn" data-val="9">9</button></div>
+              <div class="col-3"><button type="button" class="btn btn-outline-gold btn-sm w-100 calc-btn" data-val="-">−</button></div>
+
+              <div class="col-3"><button type="button" class="btn btn-dark border-secondary-subtle btn-sm w-100 calc-btn" data-val="4">4</button></div>
+              <div class="col-3"><button type="button" class="btn btn-dark border-secondary-subtle btn-sm w-100 calc-btn" data-val="5">5</button></div>
+              <div class="col-3"><button type="button" class="btn btn-dark border-secondary-subtle btn-sm w-100 calc-btn" data-val="6">6</button></div>
+              <div class="col-3"><button type="button" class="btn btn-outline-gold btn-sm w-100 calc-btn" data-val="+">+</button></div>
+
+              <div class="col-3"><button type="button" class="btn btn-dark border-secondary-subtle btn-sm w-100 calc-btn" data-val="1">1</button></div>
+              <div class="col-3"><button type="button" class="btn btn-dark border-secondary-subtle btn-sm w-100 calc-btn" data-val="2">2</button></div>
+              <div class="col-3"><button type="button" class="btn btn-dark border-secondary-subtle btn-sm w-100 calc-btn" data-val="3">3</button></div>
+              <div class="col-3"><button type="button" class="btn btn-gold btn-sm w-100 calc-btn" data-val="=">=</button></div>
+
+              <div class="col-6"><button type="button" class="btn btn-dark border-secondary-subtle btn-sm w-100 calc-btn" data-val="0">0</button></div>
+              <div class="col-6"><button type="button" class="btn btn-dark border-secondary-subtle btn-sm w-100 calc-btn" data-val=".">.</button></div>
+            </div>
+          </div>
+
           <div class="mb-2"><strong class="text-gold">Status History</strong></div>
           <div id="det-history-list" style="max-height:140px; overflow-y:auto;"></div>
         </div>

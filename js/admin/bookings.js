@@ -215,5 +215,54 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderTable();
   });
 
+  // Functional Price Calculator inside Booking Detail Modal
+  const calcDisplay = document.getElementById('calc-display');
+  let calcExpr = '';
+
+  function evaluateCalc(expr) {
+    if (!/^[0-9+\-*/.\s()]+$/.test(expr)) return null;
+    try {
+      const result = Function(`"use strict"; return (${expr});`)();
+      return Number.isFinite(result) ? Math.round(result * 100) / 100 : null;
+    } catch {
+      return null;
+    }
+  }
+
+  document.querySelectorAll('.calc-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const val = btn.dataset.val;
+      if (val === 'C') {
+        calcExpr = '';
+        calcDisplay.value = '0';
+      } else if (val === 'DEL') {
+        calcExpr = calcExpr.slice(0, -1);
+        calcDisplay.value = calcExpr || '0';
+      } else if (val === '=') {
+        const res = evaluateCalc(calcExpr);
+        if (res !== null) {
+          calcExpr = String(res);
+          calcDisplay.value = calcExpr;
+        } else {
+          calcDisplay.value = 'Error';
+          calcExpr = '';
+        }
+      } else {
+        calcExpr += val;
+        calcDisplay.value = calcExpr;
+      }
+    });
+  });
+
+  document.getElementById('calc-apply-btn')?.addEventListener('click', () => {
+    const res = evaluateCalc(calcExpr || calcDisplay.value);
+    if (res !== null && res >= 0) {
+      document.getElementById('edit-total-price').value = res;
+      showToast(`Applied ₱${res.toFixed(2)} to Final Price.`, 'success');
+    } else {
+      showToast('Calculate a valid amount first.', 'warning');
+    }
+  });
+
   await loadBookings();
 });
