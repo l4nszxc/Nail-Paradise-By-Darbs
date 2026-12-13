@@ -152,25 +152,25 @@
       </div>
     </div>
 
-    <!-- Income Line Graph -->
-    <div class="admin-panel mb-4">
-      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h5 class="text-gold mb-0"><i class="bi bi-graph-up me-2"></i>Income Trend (Completed)</h5>
-        <div class="btn-group btn-group-sm">
-          <button type="button" class="btn btn-outline-gold active" data-income-period="daily">Daily</button>
-          <button type="button" class="btn btn-outline-gold" data-income-period="weekly">Weekly</button>
-          <button type="button" class="btn btn-outline-gold" data-income-period="monthly">Monthly</button>
-          <button type="button" class="btn btn-outline-gold" data-income-period="yearly">Yearly</button>
+    <!-- Income Trend & Booking Activity Side-by-Side -->
+    <div class="row g-4 mb-4">
+      <div class="col-lg-6">
+        <div class="admin-panel h-100">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h5 class="text-gold mb-0"><i class="bi bi-graph-up me-2"></i>Income Trend (Completed)</h5>
+            <div class="btn-group btn-group-sm">
+              <button type="button" class="btn btn-outline-gold active" data-income-period="daily">Daily</button>
+              <button type="button" class="btn btn-outline-gold" data-income-period="weekly">Weekly</button>
+              <button type="button" class="btn btn-outline-gold" data-income-period="monthly">Monthly</button>
+              <button type="button" class="btn btn-outline-gold" data-income-period="yearly">Yearly</button>
+            </div>
+          </div>
+          <canvas id="incomeLineChart" height="145"></canvas>
         </div>
       </div>
-      <canvas id="incomeLineChart" height="95"></canvas>
-    </div>
-
-    <!-- Chart & Upcoming -->
-    <div class="row g-4 mb-4">
-      <div class="col-lg-8">
+      <div class="col-lg-6">
         <div class="admin-panel h-100">
-          <div class="d-flex justify-content-between align-items-center mb-3">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <h5 class="text-gold mb-0">Booking Activity</h5>
             <div class="btn-group btn-group-sm">
               <button type="button" class="btn btn-outline-gold active" data-chart-period="daily">Daily</button>
@@ -178,15 +178,15 @@
               <button type="button" class="btn btn-outline-gold" data-chart-period="monthly">Monthly</button>
             </div>
           </div>
-          <canvas id="bookingActivityChart" height="120"></canvas>
+          <canvas id="bookingActivityChart" height="145"></canvas>
         </div>
       </div>
-      <div class="col-lg-4">
-        <div class="admin-panel h-100">
-          <h5 class="text-gold mb-3">Upcoming Confirmed</h5>
-          <div id="upcoming-appointments-list"></div>
-        </div>
-      </div>
+    </div>
+
+    <!-- Upcoming Confirmed -->
+    <div class="admin-panel mb-4">
+      <h5 class="text-gold mb-3">Upcoming Confirmed</h5>
+      <div id="upcoming-appointments-list"></div>
     </div>
 
     <!-- Recent Bookings -->

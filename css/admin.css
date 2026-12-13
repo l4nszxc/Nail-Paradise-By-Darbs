@@ -137,3 +137,13 @@
     #0b0b0e;
   padding: 1.5rem;
 }
+
+@media (max-width: 767.98px) {
+  .admin-main h2 { font-size: 1.3rem; }
+  .admin-panel { padding: 1rem; }
+  .admin-panel h5 { font-size: 1rem; }
+  .stat-card { padding: 0.9rem; }
+  .stat-card .fs-4, .stat-card .fs-3 { font-size: 1.15rem !important; }
+  .stat-card .small { font-size: 0.72rem; }
+  .table-luxury { font-size: 0.8rem; }
+}

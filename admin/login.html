@@ -28,7 +28,10 @@
           <input type="email" id="login-email" class="form-control form-control-luxury" placeholder="admin@example.com" required>
         </div>
         <div>
-          <label for="login-password" class="form-label small text-ivory">Password</label>
+          <div class="d-flex justify-content-between align-items-center">
+            <label for="login-password" class="form-label small text-ivory mb-1">Password</label>
+            <a href="#" id="forgot-password-link" class="small text-gold text-decoration-none" data-bs-toggle="modal" data-bs-target="#forgotPasswordModal">Forgot Password?</a>
+          </div>
           <input type="password" id="login-password" class="form-control form-control-luxury" placeholder="••••••••" required>
         </div>
         <button type="submit" class="btn btn-gold w-100 py-2 mt-1">Sign In</button>
@@ -36,6 +39,40 @@
 
       <div class="text-center mt-4 pt-3 border-top border-secondary-subtle">
         <a href="/index.html" class="small text-muted-warm text-decoration-none"><i class="bi bi-arrow-left me-1"></i> Back to Public Website</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Forgot Password Modal -->
+  <div class="modal fade" id="forgotPasswordModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content modal-content-luxury">
+        <div class="modal-header">
+          <h5 class="modal-title text-gold"><i class="bi bi-key me-2"></i>Reset Admin Password</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body small">
+          <div id="fp-alert" class="alert d-none small mb-3"></div>
+          <div id="fp-step-1">
+            <p class="text-muted-warm mb-3">We will send a 6-digit verification code to <strong class="text-ivory">darbieparaiso15@gmail.com</strong>.</p>
+            <button type="button" id="fp-send-code-btn" class="btn btn-gold btn-sm w-100 py-2">Send Verification Code</button>
+          </div>
+          <form id="fp-step-2" class="d-none d-grid gap-3">
+            <div>
+              <label class="form-label text-ivory">Verification Code (from Email)</label>
+              <input type="text" id="fp-code" class="form-control form-control-luxury" placeholder="Enter 6-digit code" required>
+            </div>
+            <div>
+              <label class="form-label text-ivory">New Password</label>
+              <input type="password" id="fp-new-pass" class="form-control form-control-luxury" minlength="6" placeholder="At least 6 characters" required>
+            </div>
+            <div>
+              <label class="form-label text-ivory">Confirm New Password</label>
+              <input type="password" id="fp-confirm-pass" class="form-control form-control-luxury" minlength="6" placeholder="Re-enter new password" required>
+            </div>
+            <button type="submit" class="btn btn-gold btn-sm w-100 py-2">Verify Code &amp; Update Password</button>
+          </form>
+        </div>
       </div>
     </div>
   </div>
@@ -94,6 +131,74 @@
         } catch (err) {
           alertBox.textContent = err.message || 'Login failed.';
           alertBox.classList.remove('d-none');
+        } finally {
+          window.NP_UTILS.setButtonLoading(btn, false);
+        }
+      });
+
+      // Forgot Password Flow (darbieparaiso15@gmail.com)
+      const ADMIN_RESET_EMAIL = 'darbieparaiso15@gmail.com';
+      const fpAlert = document.getElementById('fp-alert');
+      const fpStep1 = document.getElementById('fp-step-1');
+      const fpStep2 = document.getElementById('fp-step-2');
+
+      document.getElementById('fp-send-code-btn')?.addEventListener('click', async function () {
+        if (!isConfigured || !client) return;
+        fpAlert.classList.add('d-none');
+        window.NP_UTILS.setButtonLoading(this, true, 'Sending code...');
+        try {
+          const { error } = await client.auth.resetPasswordForEmail(ADMIN_RESET_EMAIL);
+          if (error) throw error;
+          fpAlert.className = 'alert alert-success small mb-3';
+          fpAlert.textContent = `Verification code sent to ${ADMIN_RESET_EMAIL}. Check your inbox.`;
+          fpAlert.classList.remove('d-none');
+          fpStep1.classList.add('d-none');
+          fpStep2.classList.remove('d-none');
+        } catch (err) {
+          fpAlert.className = 'alert alert-danger small mb-3';
+          fpAlert.textContent = err.message || 'Could not send reset code.';
+          fpAlert.classList.remove('d-none');
+        } finally {
+          window.NP_UTILS.setButtonLoading(this, false);
+        }
+      });
+
+      fpStep2?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        fpAlert.classList.add('d-none');
+        const code = document.getElementById('fp-code').value.trim();
+        const newPass = document.getElementById('fp-new-pass').value;
+        const confirmPass = document.getElementById('fp-confirm-pass').value;
+
+        if (newPass !== confirmPass) {
+          fpAlert.className = 'alert alert-danger small mb-3';
+          fpAlert.textContent = 'Passwords do not match.';
+          fpAlert.classList.remove('d-none');
+          return;
+        }
+
+        const btn = fpStep2.querySelector('button[type="submit"]');
+        window.NP_UTILS.setButtonLoading(btn, true, 'Updating...');
+        try {
+          const { error: otpErr } = await client.auth.verifyOtp({
+            email: ADMIN_RESET_EMAIL,
+            token: code,
+            type: 'recovery'
+          });
+          if (otpErr) throw otpErr;
+
+          const { error: updErr } = await client.auth.updateUser({ password: newPass });
+          if (updErr) throw updErr;
+
+          await client.auth.signOut();
+          fpAlert.className = 'alert alert-success small mb-3';
+          fpAlert.textContent = 'Password updated! You can now sign in with your new password.';
+          fpAlert.classList.remove('d-none');
+          fpStep2.reset();
+        } catch (err) {
+          fpAlert.className = 'alert alert-danger small mb-3';
+          fpAlert.textContent = err.message || 'Invalid or expired code.';
+          fpAlert.classList.remove('d-none');
         } finally {
           window.NP_UTILS.setButtonLoading(btn, false);
         }
