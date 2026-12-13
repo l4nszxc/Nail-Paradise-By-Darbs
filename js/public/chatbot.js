@@ -109,13 +109,34 @@ document.addEventListener('DOMContentLoaded', () => {
       return `📍 <strong>Studio Address:</strong> Villa Arce, Brgy. Suqui, Calapan City, Oriental Mindoro, 5200<br>📞 <strong>Phone:</strong> 09109666382<br>📧 <strong>Email:</strong> darbieparaiso15@gmail.com`;
     }
 
-    return `I'd love to help! You can <a href="booking.html" class="text-gold fw-semibold">book an appointment</a>, browse our <a href="gallery.html" class="text-gold fw-semibold">nail gallery</a>, or tap one of the quick questions below.`;
+    try {
+      const resp = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: query })
+      });
+      if (resp.ok) {
+        const json = await resp.json();
+        if (json.reply) return json.reply;
+      }
+    } catch {
+      // Fallback if running without Vercel serverless
+    }
+
+    return `✨ Thanks for chatting with <strong>Darbs AI Concierge</strong>! You can <a href="booking.html" class="text-gold fw-semibold">book an appointment</a>, explore our <a href="gallery.html" class="text-gold fw-semibold">nail gallery</a>, or ask me anything!`;
   }
 
   async function handleUserQuery(text) {
     if (!text.trim()) return;
     appendMessage(escapeHtml(text), true);
+    const typing = document.createElement('div');
+    typing.className = 'np-msg np-msg-bot opacity-75';
+    typing.textContent = 'Thinking...';
+    messagesEl.appendChild(typing);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+
     const reply = await getBotReply(text);
+    typing.remove();
     appendMessage(reply, false);
   }
 
