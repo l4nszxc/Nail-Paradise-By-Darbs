@@ -63,10 +63,20 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   closeBtn.addEventListener('click', () => chatWin.classList.add('d-none'));
 
+  function linkifyPages(html) {
+    if (html.includes('<a ')) return html;
+    return html
+      .replace(/\b(Gallery\s*Page|Gallery)\b/gi, '<a href="gallery.html" class="text-gold fw-semibold">$1</a>')
+      .replace(/\b(Book\s*Now\s*Page|Booking\s*Page)\b/gi, '<a href="booking.html" class="text-gold fw-semibold">$1</a>')
+      .replace(/\b(Promotions?\s*Page)\b/gi, '<a href="promotions.html" class="text-gold fw-semibold">$1</a>')
+      .replace(/\b(About\s*Page)\b/gi, '<a href="about.html" class="text-gold fw-semibold">$1</a>')
+      .replace(/\b(Home\s*Page)\b/gi, '<a href="index.html" class="text-gold fw-semibold">$1</a>');
+  }
+
   function appendMessage(html, isUser = false) {
     const div = document.createElement('div');
     div.className = `np-msg ${isUser ? 'np-msg-user' : 'np-msg-bot'}`;
-    div.innerHTML = html;
+    div.innerHTML = isUser ? html : linkifyPages(html);
     messagesEl.appendChild(div);
     messagesEl.scrollTop = messagesEl.scrollHeight;
   }
