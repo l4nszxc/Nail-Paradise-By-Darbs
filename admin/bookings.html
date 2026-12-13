@@ -116,10 +116,8 @@
               <strong class="text-muted-warm">Customer Notes:</strong> <span id="det-notes"></span>
             </div>
             <div id="det-inspo-wrap" class="col-12 d-none">
-              <strong class="text-muted-warm d-block mb-1">Uploaded Inspiration Photo:</strong>
-              <a id="det-inspo-link" href="#" target="_blank" rel="noopener noreferrer">
-                <img id="det-inspo-img" src="" alt="Customer Inspiration" class="rounded-3 border border-warning-subtle" style="max-height:140px; object-fit:cover;">
-              </a>
+              <strong class="text-muted-warm d-block mb-1">Uploaded Inspiration Photo (click to enlarge):</strong>
+              <img id="det-inspo-img" src="" alt="Customer Inspiration" class="rounded-3 border border-warning-subtle" style="max-height:140px; object-fit:cover; cursor:zoom-in;" data-bs-toggle="modal" data-bs-target="#inspoZoomModal">
             </div>
           </div>
 
@@ -187,6 +185,21 @@
           <button type="button" class="btn btn-info btn-sm text-dark" data-action-status="completed">Mark Completed</button>
           <button type="button" class="btn btn-secondary btn-sm" data-action-status="cancelled">Cancel</button>
           <button type="button" class="btn btn-danger btn-sm" data-action-status="rejected">Reject</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Inspiration Photo Zoom Modal -->
+  <div class="modal fade" id="inspoZoomModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content modal-content-luxury">
+        <div class="modal-header">
+          <h5 class="modal-title text-gold"><i class="bi bi-image me-2"></i>Customer Inspiration Photo</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body text-center">
+          <img id="inspo-zoom-img" src="" alt="Customer Inspiration Full" class="img-fluid rounded-3" style="max-height:75vh; object-fit:contain;">
         </div>
       </div>
     </div>

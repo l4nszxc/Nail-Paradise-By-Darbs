@@ -88,7 +88,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const inspoWrap = document.getElementById('det-inspo-wrap');
     if (activeBooking.inspiration_image_url) {
       document.getElementById('det-inspo-img').src = activeBooking.inspiration_image_url;
-      document.getElementById('det-inspo-link').href = activeBooking.inspiration_image_url;
+      document.getElementById('inspo-zoom-img').src = activeBooking.inspiration_image_url;
       inspoWrap?.classList.remove('d-none');
     } else {
       inspoWrap?.classList.add('d-none');
