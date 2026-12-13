@@ -15,6 +15,9 @@
   --gold: #d4b483;
   --gold-light: #ecd4ad;
   --gold-dark: #a68553;
+  --violet: #a78bfa;
+  --violet-soft: #c4b5fd;
+  --violet-glow: rgba(167, 139, 250, 0.16);
   --rose-silver: #c8b4be;
   --ivory: #f7f3ee;
   --muted: #a69f98;
@@ -131,7 +134,7 @@ h1, h2, h3, h4, .font-serif {
   right: 0.95rem;
   bottom: 0.25rem;
   height: 1.5px;
-  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  background: linear-gradient(90deg, transparent, var(--violet), var(--gold), transparent);
   transform: scaleX(0);
   transition: transform 0.3s ease;
 }
@@ -228,8 +231,8 @@ h1, h2, h3, h4, .font-serif {
   gap: 0.5rem;
   padding: 0.42rem 1rem;
   border-radius: 50px;
-  background: rgba(212, 180, 131, 0.1);
-  border: 1px solid var(--border-gold);
+  background: linear-gradient(135deg, rgba(167, 139, 250, 0.14), rgba(212, 180, 131, 0.12));
+  border: 1px solid rgba(167, 139, 250, 0.38);
   color: var(--gold-light);
   font-size: 0.8rem;
   letter-spacing: 0.12em;
@@ -343,9 +346,9 @@ h1, h2, h3, h4, .font-serif {
 }
 
 .luxury-card:hover {
-  border-color: var(--border-gold);
+  border-color: rgba(167, 139, 250, 0.42);
   transform: translateY(-4px);
-  box-shadow: var(--shadow-luxury), 0 0 32px rgba(212, 180, 131, 0.08);
+  box-shadow: var(--shadow-luxury), 0 0 34px rgba(167, 139, 250, 0.12), 0 0 24px rgba(212, 180, 131, 0.08);
 }
 
 .page-header-banner {
@@ -603,7 +606,7 @@ h1, h2, h3, h4, .font-serif {
 .hero-orb-2 {
   width: 280px;
   height: 280px;
-  background: rgba(200, 180, 190, 0.1);
+  background: rgba(167, 139, 250, 0.14);
   bottom: 10%;
   left: 4%;
 }

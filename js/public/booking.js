@@ -417,4 +417,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (dateInput?.value) {
     await loadAvailableSlots(dateInput.value);
   }
+
+  if (isConfigured && client) {
+    client
+      .channel('realtime-public-slots')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings' }, () => {
+        if (dateInput?.value) loadAvailableSlots(dateInput.value);
+      })
+      .subscribe();
+  }
 });

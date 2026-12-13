@@ -54,8 +54,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             <div class="small text-muted-warm">${escapeHtml(b.contact_number)}</div>
           </td>
           <td>
-            <div>${escapeHtml(b.services?.name || '—')}</div>
-            <div class="small text-muted-warm">${b.service_type === 'home_service' ? 'Home Service' : 'Studio'}</div>
+            <div class="fw-medium text-ivory">${b.service_type === 'home_service' ? 'Home Service' : 'In-Studio'}</div>
           </td>
           <td>${formatDate(b.appointment_date)}<br><span class="small text-gold">${formatTime12h(b.appointment_time)}</span></td>
           <td>${formatPeso(b.total_price)}</td>
@@ -188,6 +187,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     detailModal.hide();
     showToast(`Booking marked as ${newStatus}.`, 'success');
     await loadBookings();
+
+  client
+    .channel('realtime-admin-bookings')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings' }, (payload) => {
+      if (payload.eventType === 'INSERT') {
+        showToast('New booking received!', 'info');
+      }
+      loadBookings();
+    })
+    .subscribe();
   });
 
   document.querySelectorAll('[data-action-status]').forEach((btn) => {
@@ -214,6 +223,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     showToast('Booking details updated.', 'success');
     detailModal.hide();
     await loadBookings();
+
+  client
+    .channel('realtime-admin-bookings')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings' }, (payload) => {
+      if (payload.eventType === 'INSERT') {
+        showToast('New booking received!', 'info');
+      }
+      loadBookings();
+    })
+    .subscribe();
   });
 
   [searchInput, statusSelect, dateInput].forEach((el) => el?.addEventListener('input', renderTable));
@@ -274,6 +293,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   await loadBookings();
+
+  client
+    .channel('realtime-admin-bookings')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings' }, (payload) => {
+      if (payload.eventType === 'INSERT') {
+        showToast('New booking received!', 'info');
+      }
+      loadBookings();
+    })
+    .subscribe();
 
   const manageId = new URLSearchParams(window.location.search).get('manage');
   if (manageId) {

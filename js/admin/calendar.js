@@ -130,4 +130,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   await loadBookings();
+
+  client
+    .channel('realtime-calendar-bookings')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings' }, () => {
+      loadBookings();
+    })
+    .subscribe();
 });
