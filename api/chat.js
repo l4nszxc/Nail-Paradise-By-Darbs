@@ -38,7 +38,7 @@ module.exports = async function handler(req, res) {
 
   const geminiKey = process.env.GEMINI_API_KEY;
   if (!geminiKey) {
-    return res.status(200).json({ reply: smartFallbackReply(message), mode: 'smart-fallback' });
+    return res.status(200).json({ reply: smartFallbackReply(message), mode: 'smart-fallback', debug: 'GEMINI_API_KEY missing' });
   }
 
   try {
@@ -59,10 +59,14 @@ module.exports = async function handler(req, res) {
     const data = await resp.json();
     const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
     if (!text) {
-      return res.status(200).json({ reply: smartFallbackReply(message), mode: 'smart-fallback' });
+      return res.status(200).json({
+        reply: smartFallbackReply(message),
+        mode: 'smart-fallback',
+        debug: data?.error?.message || `HTTP ${resp.status}`
+      });
     }
     return res.status(200).json({ reply: text, mode: 'gemini' });
-  } catch {
-    return res.status(200).json({ reply: smartFallbackReply(message), mode: 'smart-fallback' });
+  } catch (err) {
+    return res.status(200).json({ reply: smartFallbackReply(message), mode: 'smart-fallback', debug: err.message });
   }
 };
