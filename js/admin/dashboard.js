@@ -9,7 +9,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   let all = [];
   let chartInstance = null;
+  let incomeChartInstance = null;
   let currentPeriod = 'daily';
+  let currentIncomePeriod = 'daily';
 
   async function refreshDashboard() {
     const { data: bookings, error } = await client
@@ -39,21 +41,29 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('stat-cancelled').textContent = counts.cancelled;
     document.getElementById('stat-customers').textContent = counts.customers;
 
-    // Income Analytics
+    // Income Analytics (Day, Last 7 Days, Month, Year, All-Time, Confirmed)
     const today = getTodayLocalISO();
+    const d7 = new Date(today + 'T00:00:00');
+    d7.setDate(d7.getDate() - 6);
+    const weekStartISO = d7.toISOString().slice(0, 10);
     const currentMonthPrefix = today.slice(0, 7);
-    const completedIncome = all.filter((b) => b.status === 'completed').reduce((s, b) => s + Number(b.total_price || 0), 0);
-    const confirmedRevenue = all.filter((b) => b.status === 'confirmed').reduce((s, b) => s + Number(b.total_price || 0), 0);
-    const monthIncome = all
-      .filter((b) => b.status === 'completed' && String(b.appointment_date || '').startsWith(currentMonthPrefix))
-      .reduce((s, b) => s + Number(b.total_price || 0), 0);
+    const currentYearPrefix = today.slice(0, 4);
 
-    const elComp = document.getElementById('income-completed');
-    const elConf = document.getElementById('income-confirmed');
-    const elMonth = document.getElementById('income-month');
-    if (elComp) elComp.textContent = formatPeso(completedIncome);
-    if (elConf) elConf.textContent = formatPeso(confirmedRevenue);
-    if (elMonth) elMonth.textContent = formatPeso(monthIncome);
+    const completedList = all.filter((b) => b.status === 'completed');
+    const dayIncome = completedList.filter((b) => b.appointment_date === today).reduce((s, b) => s + Number(b.total_price || 0), 0);
+    const weekIncome = completedList.filter((b) => b.appointment_date >= weekStartISO && b.appointment_date <= today).reduce((s, b) => s + Number(b.total_price || 0), 0);
+    const monthIncome = completedList.filter((b) => String(b.appointment_date || '').startsWith(currentMonthPrefix)).reduce((s, b) => s + Number(b.total_price || 0), 0);
+    const yearIncome = completedList.filter((b) => String(b.appointment_date || '').startsWith(currentYearPrefix)).reduce((s, b) => s + Number(b.total_price || 0), 0);
+    const completedIncome = completedList.reduce((s, b) => s + Number(b.total_price || 0), 0);
+    const confirmedRevenue = all.filter((b) => b.status === 'confirmed').reduce((s, b) => s + Number(b.total_price || 0), 0);
+
+    const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    setTxt('income-day', formatPeso(dayIncome));
+    setTxt('income-week', formatPeso(weekIncome));
+    setTxt('income-month', formatPeso(monthIncome));
+    setTxt('income-year', formatPeso(yearIncome));
+    setTxt('income-completed', formatPeso(completedIncome));
+    setTxt('income-confirmed', formatPeso(confirmedRevenue));
 
     // Recent Bookings (top 6)
     const recentTbody = document.getElementById('recent-bookings-body');
@@ -92,6 +102,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     renderChart(currentPeriod);
+    renderIncomeChart(currentIncomePeriod);
   }
   function renderChart(period = 'daily') {
     currentPeriod = period;
@@ -141,6 +152,58 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
+  function renderIncomeChart(period = 'daily') {
+    currentIncomePeriod = period;
+    const ctx = document.getElementById('incomeLineChart');
+    if (!ctx || !window.Chart) return;
+
+    const grouped = {};
+    all.filter((b) => b.status === 'completed').forEach((b) => {
+      const d = b.appointment_date;
+      if (!d) return;
+      let key = d;
+      if (period === 'yearly') key = d.slice(0, 4);
+      else if (period === 'monthly') key = d.slice(0, 7);
+      else if (period === 'weekly') {
+        const dt = new Date(d + 'T00:00:00');
+        const firstDay = new Date(dt.setDate(dt.getDate() - dt.getDay()));
+        key = 'Wk ' + firstDay.toISOString().slice(0, 10);
+      }
+      grouped[key] = (grouped[key] || 0) + Number(b.total_price || 0);
+    });
+
+    const labels = Object.keys(grouped).sort().slice(-12);
+    const values = labels.map((k) => grouped[k]);
+
+    if (incomeChartInstance) incomeChartInstance.destroy();
+    incomeChartInstance = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels.length ? labels : ['No Completed Income'],
+        datasets: [{
+          label: 'Income (₱)',
+          data: values.length ? values : [0],
+          borderColor: '#c4b5fd',
+          backgroundColor: 'rgba(167, 139, 250, 0.16)',
+          pointBackgroundColor: '#ecd4ad',
+          pointBorderColor: '#a78bfa',
+          pointRadius: 4,
+          borderWidth: 2.5,
+          tension: 0.35,
+          fill: true
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { ticks: { color: '#a69f98' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+          y: { beginAtZero: true, ticks: { color: '#a69f98' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+        }
+      }
+    });
+  }
+
   await refreshDashboard();
 
   client
@@ -158,6 +221,14 @@ document.addEventListener('DOMContentLoaded', async () => {
       document.querySelectorAll('[data-chart-period]').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
       renderChart(btn.dataset.chartPeriod);
+    });
+  });
+
+  document.querySelectorAll('[data-income-period]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-income-period]').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderIncomeChart(btn.dataset.incomePeriod);
     });
   });
 });
