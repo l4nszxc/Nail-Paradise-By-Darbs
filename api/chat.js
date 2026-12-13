@@ -20,7 +20,7 @@ function smartFallbackReply(message) {
   if (q.includes('update') || q.includes('new')) {
     return `We're always adding fresh nail designs and seasonal promos! Keep an eye on our <a href="gallery.html" class="text-gold fw-semibold">Gallery</a> and <a href="promotions.html" class="text-gold fw-semibold">Promotions</a> page—or tell Darbs what design you're dreaming of on the <a href="booking.html" class="text-gold fw-semibold">Booking Page</a>.`;
   }
-  if (q.includes('who are you') || q.includes('your name') || q.includes('ai')) {
+  if (q.includes('who are you') || q.includes('your name') || /\bai\b/.test(q)) {
     return `I'm the <strong>Darbs AI Concierge</strong> ✨—your virtual nail &amp; style assistant for Nail Paradise By Darbs. I can help you book, check rates, or chat about anything on your mind!`;
   }
   return `That's a great question! ✨ While I'm especially great at helping you with <strong>Nail Paradise By Darbs</strong> (like <a href="booking.html" class="text-gold fw-semibold">booking a slot</a>, <a href="promotions.html" class="text-gold fw-semibold">promos</a>, or nail care tips), feel free to ask me anything else!`;
@@ -43,10 +43,13 @@ module.exports = async function handler(req, res) {
 
   try {
     const resp = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
       {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': geminiKey
+        },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
           contents: [{ role: 'user', parts: [{ text: message }] }]
