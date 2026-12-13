@@ -117,7 +117,7 @@
             </div>
             <div id="det-inspo-wrap" class="col-12 d-none">
               <strong class="text-muted-warm d-block mb-1">Uploaded Inspiration Photo (click to enlarge):</strong>
-              <img id="det-inspo-img" src="" alt="Customer Inspiration" class="rounded-3 border border-warning-subtle" style="max-height:140px; object-fit:cover; cursor:zoom-in;" data-bs-toggle="modal" data-bs-target="#inspoZoomModal">
+              <img id="det-inspo-img" src="" alt="Customer Inspiration" class="rounded-3 border border-warning-subtle" style="max-height:140px; object-fit:cover; cursor:zoom-in;">
             </div>
           </div>
 
@@ -190,18 +190,11 @@
     </div>
   </div>
 
-  <!-- Inspiration Photo Zoom Modal -->
-  <div class="modal fade" id="inspoZoomModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
-      <div class="modal-content modal-content-luxury">
-        <div class="modal-header">
-          <h5 class="modal-title text-gold"><i class="bi bi-image me-2"></i>Customer Inspiration Photo</h5>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body text-center">
-          <img id="inspo-zoom-img" src="" alt="Customer Inspiration Full" class="img-fluid rounded-3" style="max-height:75vh; object-fit:contain;">
-        </div>
-      </div>
+  <!-- Inspiration Photo Overlay (keeps customer modal open underneath) -->
+  <div id="inspo-lightbox-overlay" class="d-none position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3" style="background:rgba(5,5,8,0.85); z-index:1080; backdrop-filter:blur(6px);">
+    <div class="position-relative text-center" style="max-width:90vw; max-height:88vh;">
+      <button type="button" id="close-inspo-overlay-btn" class="btn btn-dark btn-sm rounded-circle position-absolute top-0 end-0 m-2 border border-warning-subtle" aria-label="Close"><i class="bi bi-x-lg text-gold"></i></button>
+      <img id="inspo-zoom-img" src="" alt="Customer Inspiration Full" class="img-fluid rounded-3 border border-warning-subtle shadow-lg" style="max-height:84vh; object-fit:contain;">
     </div>
   </div>
 

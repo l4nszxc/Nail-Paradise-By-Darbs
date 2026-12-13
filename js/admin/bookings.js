@@ -186,7 +186,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     statusConfirmModal.hide();
     detailModal.hide();
     showToast(`Booking marked as ${newStatus}.`, 'success');
-    await loadBookings();
+    const inspoOverlay = document.getElementById('inspo-lightbox-overlay');
+  document.getElementById('det-inspo-img')?.addEventListener('click', () => {
+    inspoOverlay?.classList.remove('d-none');
+  });
+  document.getElementById('close-inspo-overlay-btn')?.addEventListener('click', () => {
+    inspoOverlay?.classList.add('d-none');
+  });
+  inspoOverlay?.addEventListener('click', (e) => {
+    if (e.target === inspoOverlay) inspoOverlay.classList.add('d-none');
+  });
+
+  await loadBookings();
 
   client
     .channel('realtime-admin-bookings')
@@ -222,7 +233,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
     showToast('Booking details updated.', 'success');
     detailModal.hide();
-    await loadBookings();
+    const inspoOverlay = document.getElementById('inspo-lightbox-overlay');
+  document.getElementById('det-inspo-img')?.addEventListener('click', () => {
+    inspoOverlay?.classList.remove('d-none');
+  });
+  document.getElementById('close-inspo-overlay-btn')?.addEventListener('click', () => {
+    inspoOverlay?.classList.add('d-none');
+  });
+  inspoOverlay?.addEventListener('click', (e) => {
+    if (e.target === inspoOverlay) inspoOverlay.classList.add('d-none');
+  });
+
+  await loadBookings();
 
   client
     .channel('realtime-admin-bookings')
@@ -290,6 +312,17 @@ document.addEventListener('DOMContentLoaded', async () => {
     } else {
       showToast('Calculate a valid amount first.', 'warning');
     }
+  });
+
+  const inspoOverlay = document.getElementById('inspo-lightbox-overlay');
+  document.getElementById('det-inspo-img')?.addEventListener('click', () => {
+    inspoOverlay?.classList.remove('d-none');
+  });
+  document.getElementById('close-inspo-overlay-btn')?.addEventListener('click', () => {
+    inspoOverlay?.classList.add('d-none');
+  });
+  inspoOverlay?.addEventListener('click', (e) => {
+    if (e.target === inspoOverlay) inspoOverlay.classList.add('d-none');
   });
 
   await loadBookings();
